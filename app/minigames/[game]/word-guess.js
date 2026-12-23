@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { GameHeading } from '../../game-frame';
 import { Icon } from '../../scramble';
 
 const ANSWER = 'NELLIK';
@@ -57,40 +58,43 @@ export function WordGuess({ onSolve }) {
 
   return (
     <div className="word-guess" lang="nb">
-      <h2>Gjett juleordet</h2>
-      <p className="logic-instructions">Finn ordet på seks bokstaver. Etter hvert forsøk får du en ledetråd for hver bokstav.</p>
-      <form className="minigame-form word-guess-form" id="word-guess-form" onSubmit={checkWord}>
-        <label htmlFor="word-guess">Forsøk {history.length + 1}</label>
-        <div className="word-guess-entry">
-          <div className="word-guess-board">
-            <input ref={input} id="word-guess" name="word-guess" value={guess} maxLength={ANSWER.length} autoFocus autoComplete="off" spellCheck={false}
-              aria-invalid={Boolean(error)} aria-describedby="word-guess-feedback"
-              onChange={(event) => { setGuess(event.target.value.toLocaleUpperCase('nb').replace(/[^A-ZÆØÅ]/gu, '')); setError(''); }} />
-            <div className="word-guess-result" aria-hidden="true">
-              {Array.from({ length: ANSWER.length }, (_, index) => (
-                <span className={`word-guess-box${index === Math.min(guess.length, ANSWER.length - 1) ? ' word-guess-current' : ''}`} key={index}>
-                  {guess[index]}
-                </span>
-              ))}
+      <GameHeading title="Gjett juleordet" instructions="Finn ordet på seks bokstaver. Etter hvert forsøk får du en ledetråd for hver bokstav." />
+      <div className="word-guess-columns">
+        <form className="minigame-form word-guess-form" id="word-guess-form" onSubmit={checkWord}>
+          <label htmlFor="word-guess">Forsøk {history.length + 1}</label>
+          <div className="word-guess-entry">
+            <div className="word-guess-board">
+              <input ref={input} id="word-guess" name="word-guess" value={guess} maxLength={ANSWER.length} autoFocus autoComplete="off" spellCheck={false}
+                aria-invalid={Boolean(error)} aria-describedby="word-guess-feedback"
+                onChange={(event) => { setGuess(event.target.value.toLocaleUpperCase('nb').replace(/[^A-ZÆØÅ]/gu, '')); setError(''); }} />
+              <div className="word-guess-result" aria-hidden="true">
+                {Array.from({ length: ANSWER.length }, (_, index) => (
+                  <span className={`word-guess-box${index === Math.min(guess.length, ANSWER.length - 1) ? ' word-guess-current' : ''}`} key={index}>
+                    {guess[index]}
+                  </span>
+                ))}
+              </div>
             </div>
+            <button className="primary-button" type="submit" disabled={!guess.trim()}>Sjekk ordet <Icon name="arrow" /></button>
           </div>
-          <button className="primary-button" type="submit" disabled={!guess.trim()}>Sjekk ordet <Icon name="arrow" /></button>
-        </div>
-        <p className={`feedback${error ? ' incorrect' : ''}`} id="word-guess-feedback" role="status">
-          {error || (history.length > 0 ? 'Prøv et nytt ord.' : '')}
-        </p>
-      </form>
-      {history.length > 0 && (
-        <ul className="word-guess-history" aria-label="Tidligere forsøk">
-          {history.map((result, index) => (
-            <li className="word-guess-result" key={history.length - index} aria-label={`Forsøk ${history.length - index}`}>
-              {result.map(({ letter, clue }, position) => (
-                <span className={`word-clue word-clue-${clue}`} key={position}><strong className="word-guess-box">{letter}</strong><span>{CLUES[clue]}</span></span>
+          <p className={`feedback${error ? ' incorrect' : ''}`} id="word-guess-feedback" role="status">
+            {error || (history.length > 0 ? 'Prøv et nytt ord.' : '')}
+          </p>
+        </form>
+        <div className="word-guess-previous">
+          {history.length > 0 && (
+            <ul className="word-guess-history" aria-label="Tidligere forsøk">
+              {history.map((result, index) => (
+                <li className="word-guess-result" key={history.length - index} aria-label={`Forsøk ${history.length - index}`}>
+                  {result.map(({ letter, clue }, position) => (
+                    <span className={`word-clue word-clue-${clue}`} key={position}><strong className="word-guess-box">{letter}</strong><span>{CLUES[clue]}</span></span>
+                  ))}
+                </li>
               ))}
-            </li>
-          ))}
-        </ul>
-      )}
+            </ul>
+          )}
+        </div>
+      </div>
       <div className="word-keyboard" role="group" aria-label="Tastatur">
         {KEYBOARD_ROWS.map((row, index) => (
           <div key={row} className="word-keyboard-row">
