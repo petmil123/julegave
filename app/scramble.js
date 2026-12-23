@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { GameHeading } from './game-frame';
 import { REWARD_LETTERS } from './minigames/letters';
 
 const ANSWER = 'CURLING';
@@ -42,7 +43,7 @@ export function HelpDialog() {
   );
 }
 
-export function Scramble({ initiallySolved = false, onRestartMinigames, onSolve }) {
+export function Scramble({ initiallySolved = false, onSolve }) {
   const [bank, setBank] = useState(REWARD_LETTERS);
   const [slots, setSlots] = useState(() => initiallySolved ? ANSWER.split('') : EMPTY_SLOTS);
   const [result, setResult] = useState(initiallySolved ? 'correct' : '');
@@ -137,18 +138,16 @@ export function Scramble({ initiallySolved = false, onRestartMinigames, onSolve 
   }
 
   return (
-    <section className="board" aria-labelledby="board-title">
+    <section className="final-scramble" aria-labelledby="board-title" lang="nb">
       <div className="board-top">
-        <div className="board-heading">
-          <h2 id="board-title">{won ? 'You unwrapped your gift!' : 'Unscramble the letters'}</h2>
-          <p>{won ? 'Your Christmas surprise is curling!' : 'Tap, drag, or type the letters to spell the mystery word.'}</p>
-        </div>
-        {!won && <button className="subtle-button hint-button" aria-expanded={hint} aria-controls="puzzle-hint" onClick={() => setHint(!hint)}><Icon name="hint" /> {hint ? 'Hide hint' : 'Get a hint'}</button>}
+        <GameHeading id="board-title" title="Sett sammen bokstavene"
+          instructions="Trykk, dra eller skriv bokstavene for å danne et ord. Trykk på en plassert bokstav eller bruk rettetasten for å ta den tilbake. Gaven avsløres når ordet er riktig." />
+        <button className="subtle-button hint-button" disabled={won} aria-expanded={hint && !won} aria-controls="puzzle-hint" onClick={() => setHint(!hint)}><Icon name="hint" /> {hint && !won ? 'Skjul hint' : 'Få et hint'}</button>
       </div>
-      <p className="hint-panel" id="puzzle-hint" hidden={!hint || won}><Icon name="hint" /> In this winter sport, players sweep the ice ahead of a sliding stone.</p>
+      <p className="hint-panel" id="puzzle-hint" hidden={!hint || won}>I denne vintersporten koster spillerne isen foran en stein som glir.</p>
 
       <div className="board-body">
-        <div className="group-caption" id="answer-label"><span>Your word</span><span className="count">{count} / {slots.length}</span></div>
+        <div className="group-caption" id="answer-label"><span>Ditt ord</span><span className="count">{count} / {slots.length}</span></div>
         <div className={`tile-row answer-row${won ? ' solved' : ''}${result === 'incorrect' ? ' incorrect' : ''}`} role="group" aria-labelledby="answer-label">
           {slots.map((letter, index) => (
             <div key={index} className={`slot${dropTarget === index ? ' drop-target' : ''}`}
@@ -159,15 +158,15 @@ export function Scramble({ initiallySolved = false, onRestartMinigames, onSolve 
                 place(event.dataTransfer.getData('text/plain'), index);
               }}>
               {letter ? (
-                <button className="tile placed" type="button" aria-label={`Remove ${letter} from space ${index + 1}`} disabled={won} draggable={!won}
+                <button className="tile placed" type="button" aria-label={`Fjern ${letter} fra plass ${index + 1}`} disabled={won} draggable={!won}
                   onClick={() => remove(index)} onDragStart={(event) => startDrag(event, letter)} onDragEnd={() => setDropTarget(null)}>{letter}</button>
               ) : <span aria-hidden="true" className="slot-dash" />}
             </div>
           ))}
         </div>
-        <p className={`feedback ${result}`} role="status">{won ? 'Correct! You spelled CURLING.' : result === 'incorrect' ? 'Try a different order. Your letters are still in place.' : ''}</p>
-        <div className="group-caption" id="bank-label">Letter tiles</div>
-        <div className={`tile-row bank-row${dropTarget === 'bank' ? ' drop-target' : ''}`} role="group" aria-labelledby="bank-label"
+        <p className={`feedback ${result}`} role="status">{result === 'incorrect' ? 'Prøv en annen rekkefølge. Bokstavene ligger fortsatt på plass.' : ''}</p>
+        <div className="group-caption" id="bank-label">Bokstaver</div>
+        <div className={`tile-row bank-row${won ? ' solved' : ''}${dropTarget === 'bank' ? ' drop-target' : ''}`} role="group" aria-labelledby="bank-label"
           onDragOver={(event) => allowDrop(event, 'bank')}
           onDrop={(event) => {
             event.preventDefault();
@@ -175,19 +174,18 @@ export function Scramble({ initiallySolved = false, onRestartMinigames, onSolve 
             remove(slots.indexOf(event.dataTransfer.getData('text/plain')));
           }}>
           {bank.map((letter) => (
-            <button key={letter} type="button" className="tile bank-tile" disabled={slots.includes(letter)} aria-label={`Place ${letter}`}
+            <button key={letter} type="button" className="tile bank-tile" disabled={slots.includes(letter)} aria-label={`Plasser ${letter}`}
               draggable={!slots.includes(letter)} onDragStart={(event) => startDrag(event, letter)} onDragEnd={() => setDropTarget(null)} onClick={() => place(letter)}>{letter}</button>
           ))}
         </div>
       </div>
       <div className="board-actions">
         <div className="secondary-actions">
-          <button className="subtle-button" disabled={won || count > slots.length - 2} onClick={shuffle}><Icon name="shuffle" /> Shuffle</button>
-          <button className="subtle-button" disabled={won || (!count && bank === REWARD_LETTERS && !hint)} onClick={reset}><Icon name="reset" /> Reset</button>
-          <button className="subtle-button" type="button" onClick={onRestartMinigames}>Restart minigames</button>
+          <button className="subtle-button" disabled={won || count > slots.length - 2} onClick={shuffle}><Icon name="shuffle" /> Stokk om</button>
+          <button className="subtle-button" disabled={won || (!count && bank === REWARD_LETTERS && !hint)} onClick={reset}><Icon name="reset" /> Nullstill</button>
         </div>
-        {won ? <button className="primary-button" onClick={reset}>Play again <Icon name="reset" /></button> :
-          <button className="primary-button" disabled={count !== slots.length} onClick={checkWord}>Check word <Icon name="arrow" /></button>}
+        {won ? <button className="primary-button" onClick={reset}>Spill igjen <Icon name="reset" /></button> :
+          <button className="primary-button" disabled={count !== slots.length} onClick={checkWord}>Sjekk ordet <Icon name="arrow" /></button>}
       </div>
     </section>
   );
