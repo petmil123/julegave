@@ -1,9 +1,9 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { CalendarTrim } from './calendar-trim';
 import { REWARD_LETTERS } from './minigames/letters';
 import { restartMinigames, useEarnedCount, useScrambleSolved } from './minigames/progress';
 import { HelpDialog, Icon } from './scramble';
@@ -42,8 +42,7 @@ export function LetterQuest() {
     <main className="calendar-display" aria-labelledby="calendar-title">
       <h1 className="calendar-title" id="calendar-title" lang="nb">Julekalenderen</h1>
       <div className="calendar-card">
-        <Image className="calendar-bow" src="/calendar/bow.webp" alt="" width={185} height={155} unoptimized />
-        <Image className="calendar-wax" src="/calendar/wax-seal.webp" alt="" width={160} height={160} unoptimized />
+        <CalendarTrim />
         <ul className="advent-calendar" aria-label="Minigame doors" style={{ '--door-open-time': `${DOOR_OPEN_TIME}ms` }}>
           {DOORS.map((letter, index) => {
             const game = index + 1;

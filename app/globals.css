@@ -346,6 +346,7 @@ body:has(.gift-entry) { overflow: hidden; }
   perspective-origin: center top;
 }
 .advent-door:is(:hover, :focus-visible, [data-opening='true']) { z-index: 1; }
+.advent-calendar > li:first-child .advent-door:is(.door-opened, [data-opening='true']) { z-index: 4; }
 .door-interior, .door-face {
   position: absolute;
   inset: 0;
@@ -387,7 +388,45 @@ body:has(.gift-entry) { overflow: hidden; }
 .minigame-main { padding-block: 56px; }
 .minigame-board { width: min(100%, 640px); margin-inline: auto; min-height: 310px; display: grid; align-content: center; justify-items: center; gap: 22px; text-align: center; }
 .minigame-board h1 { font-size: clamp(30px, 5vw, 48px); letter-spacing: -.04em; }
-.reward-tile { width: 63px; }
+.letter-reward {
+  color-scheme: light;
+  width: min(690px, calc(100% - 36px));
+  max-height: calc(100dvh - 82px);
+  margin: auto;
+  padding: 0;
+  transform: translateY(min(5vh, 44px));
+  color: #8a2931;
+  background: transparent;
+  border: 0;
+  filter: drop-shadow(0 14px 15px #27200b60);
+}
+.letter-reward::backdrop { background: #39310fb5; }
+.letter-reward-ticket {
+  display: grid;
+  justify-items: center;
+  padding: clamp(22px, 3.2vw, 43px) 22px clamp(28px, 3.7vw, 51px);
+  text-align: center;
+  background: repeating-linear-gradient(120deg, #a8784c09 0 1px, transparent 1px 4px), radial-gradient(ellipse at 55% 35%, #fff6e0, #f4dfb9);
+  border-radius: 14px;
+  mask:
+    linear-gradient(#000 0 0) center / calc(100% - 15px) calc(100% - 15px) no-repeat,
+    radial-gradient(ellipse at 50% 0, transparent 9px, #000 9.8px) top center / 34px 8px repeat-x,
+    radial-gradient(ellipse at 50% 100%, transparent 9px, #000 9.8px) bottom center / 34px 8px repeat-x,
+    radial-gradient(ellipse at 0 50%, transparent 9px, #000 9.8px) center left / 8px 34px repeat-y,
+    radial-gradient(ellipse at 100% 50%, transparent 9px, #000 9.8px) center right / 8px 34px repeat-y;
+}
+.letter-reward-emblem { display: flex; align-items: center; justify-content: center; gap: clamp(11px, 2vw, 26px); }
+.letter-reward-emblem img {
+  width: clamp(56px, 6vw, 81px);
+  height: auto;
+  clip-path: polygon(48% 1%, 65% 4%, 78% 12%, 91% 28%, 95% 43%, 96% 59%, 89% 72%, 82% 88%, 64% 96%, 51% 99%, 35% 95%, 17% 88%, 6% 74%, 2% 58%, 5% 41%, 10% 24%, 25% 11%);
+}
+.letter-reward-star { width: clamp(25px, 3.3vw, 43px); aspect-ratio: 1; background: linear-gradient(116deg, #d5aa48, #926524); clip-path: polygon(50% 0, 54% 40%, 78% 20%, 60% 46%, 100% 50%, 60% 55%, 80% 80%, 54% 62%, 50% 100%, 45% 61%, 21% 80%, 40% 55%, 0 50%, 40% 46%, 21% 20%, 46% 40%); }
+.letter-reward h2 { margin-top: 14px; font: italic 500 clamp(36px, 5.1vw, 60px)/1.08 var(--serif); letter-spacing: -.035em; }
+.letter-reward #letter-reward-description { margin-top: 13px; font: 500 clamp(18px, 2.7vw, 29px)/1.2 var(--serif); }
+.letter-reward-tile { display: grid; place-items: center; width: clamp(62px, 7vw, 91px); aspect-ratio: 1; margin-top: clamp(16px, 2.6vw, 27px); color: #ffedc5; border: 1px solid #9e373b; border-radius: 11px; background: linear-gradient(145deg, #9b3039, #761825); box-shadow: 0 4px 7px #73362150; font: 500 clamp(42px, 5.7vw, 66px)/1 var(--serif); }
+.game-card .letter-reward-back { width: min(100%, 315px); min-height: clamp(48px, 5.5vw, 70px); margin-top: clamp(16px, 2.7vw, 28px); background: #3e4e14; border-color: #3e4e14; border-radius: 13px; color: #fff0c7; font: bold clamp(23px, 3.1vw, 36px)/1 var(--serif); }
+.game-card .letter-reward-back svg { width: .85em; height: .85em; transform: rotate(180deg); }
 .physical-task { display: grid; justify-items: center; gap: 20px; }
 .physical-task p { max-width: 49ch; line-height: 1.6; }
 .word-guess { width: 100%; text-align: left; }
@@ -522,8 +561,6 @@ body:has(.gift-entry) { overflow: hidden; }
 }
 .minigame-form input:focus-visible { outline: 2px solid #a26731; outline-offset: 2px; }
 .minigame-form input[aria-invalid='true'] { border-color: #9e4d47; }
-.music-player { margin: 20px 0; padding: 12px; border: 1px solid #ccb887; border-radius: 8px; background: #eedeb850; }
-.music-player audio { display: block; width: 100%; min-height: 54px; }
 .music-setup { margin: 16px 0 0; }
 .music-setup label { margin-top: 12px; }
 .music-setup input[type='file'] { width: 100%; }
@@ -566,6 +603,91 @@ body:has(.gift-entry) { overflow: hidden; }
 .country-solved { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; font-weight: bold; }
 @media (max-width: 700px) { .country-layout { grid-template-columns: minmax(0, 1fr); } }
 
+.game-display { padding-block: clamp(48px, 7vh, 72px); }
+.minigame-board.game-card {
+  width: min(100%, 1180px);
+  min-height: 0;
+  display: block;
+  justify-items: normal;
+  align-content: normal;
+  padding: clamp(26px, 4.4vw, 61px) clamp(22px, 5.5vw, 78px) clamp(30px, 5.4vw, 76px);
+  color: #741f2b;
+  text-align: left;
+  background: repeating-linear-gradient(113deg, #a8794c06 0 1px, transparent 1px 4px), radial-gradient(ellipse at 48% 38%, #fff3e5, #f2dfc8);
+  border: 1px solid #c6a778;
+  border-radius: 2px;
+  box-shadow: 0 12px 22px #161e0db5, inset 0 0 30px #c1996228;
+}
+.minigame-board.game-card .game-counter { margin: 0 0 16px clamp(12px, 5vw, 72px); font: 500 clamp(15px, 1.8vw, 24px)/1.2 var(--serif); letter-spacing: 0; }
+.game-body { display: grid; gap: 18px; align-items: start; }
+.game-body > :is(p, a, button) { justify-self: center; }
+.game-body > .board { padding-inline: 0; border: 0; background: transparent; box-shadow: none; }
+.game-card .primary-button { background-color: #3b471e; border-color: #3b471e; color: #fff1d5; }
+.game-card .primary-button:enabled:hover, .game-card a.primary-button:hover { background-color: #283211; }
+.game-card .primary-button:disabled { opacity: .72; }
+.game-card .subtle-button { color: #783139; }
+.game-card :is(.letter-logic, .picture-rebus, .country-guess, .word-guess, .kims-game) h2,
+.game-card .music-heading h2 { color: #871e2b; font: italic 500 clamp(35px, 5vw, 72px)/1.04 var(--serif); letter-spacing: -.045em; }
+.game-card .physical-task { font: 500 clamp(18px, 2.4vw, 25px)/1.5 var(--serif); }
+.game-card .letter-logic { max-width: 770px; justify-self: center; }
+.game-card .word-guess { max-width: 600px; justify-self: center; }
+.music-heading { display: flex; align-items: center; gap: clamp(8px, 1.45vw, 18px); }
+.music-instructions { position: relative; }
+.music-instructions summary { display: grid; width: 23px; height: 23px; place-items: center; cursor: pointer; list-style: none; border: 1px solid currentColor; border-radius: 50%; font: 500 16px/1 var(--serif); }
+.music-instructions summary::-webkit-details-marker { display: none; }
+.music-instructions p { position: absolute; z-index: 4; top: calc(100% + 8px); left: 0; width: min(270px, 60vw); padding: 10px 12px; border: 1px solid #caab7a; border-radius: 6px; background: #fff3de; color: #602d2c; box-shadow: 0 7px 18px #49252b28; font-size: 14px; line-height: 1.45; }
+.music-layout { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.5fr); align-items: center; gap: clamp(22px, 5.7vw, 82px); margin-top: clamp(24px, 7vw, 90px); }
+.music-turntable {
+  position: relative;
+  width: min(100%, 350px);
+  aspect-ratio: 400 / 417;
+  justify-self: center;
+  background: url('/minigames/turntable.webp') center / 100% 100% no-repeat;
+  clip-path: polygon(3% 1%, 96% 1%, 98% 3%, 99% 8%, 97% 12%, 93% 17%, 93% 92%, 92% 95%, 56% 96%, 53% 99%, 44% 99%, 41% 96%, 9% 96%, 6% 94%, 6% 17%, 2% 10%, 1% 6%, 1.5% 3%);
+}
+.music-record {
+  position: absolute;
+  left: 48.55%;
+  top: 51.25%;
+  width: 65.2%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background:
+    radial-gradient(circle, transparent 25%, #08080868 26%, transparent 27%, transparent 97%, #050505 100%),
+    repeating-radial-gradient(circle, transparent 0 2px, #d9d3c516 2.5px, #0303034d 3px, transparent 4px),
+    conic-gradient(from 13deg, #171717, #62605b 31deg, #1e1e1e 54deg, #101010 117deg, #181818 173deg, #53524f 211deg, #1c1c1c 248deg, #141414 316deg, #171717);
+  box-shadow: inset 0 0 0 1px #171614, 0 3px 4px #0005;
+  animation: music-record-spin 1.8s linear infinite paused;
+}
+.music-record::before { content: ''; position: absolute; inset: 30%; border: 1px solid #9c675d; border-radius: 50%; background: conic-gradient(from 22deg, #733b36, #8f4d43, #713735, #8c5146, #733b36); }
+.music-record[data-playing='true'] { animation-play-state: running; }
+.music-spindle { position: absolute; left: 48.55%; top: 51.25%; width: 2.45%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle at 38% 32%, #fff1d1, #a78754 37%, #61452c 67%, #291d0e 84%); }
+.music-tonearm { position: absolute; inset: 0; background: url('/minigames/turntable.webp') center / 100% 100% no-repeat; clip-path: polygon(74% 18%, 81% 13%, 89% 14%, 89% 24%, 82% 27%, 78% 35%, 75% 46%, 75% 53%, 71% 57.5%, 66.5% 57.5%, 67.5% 52%, 69.5% 49%, 71.5% 38%, 72% 28%, 75% 22%); }
+@keyframes music-record-spin { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+.music-caption { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; margin-bottom: 12px; font: 500 clamp(18px, 3vw, 40px)/1.1 var(--serif); color: #871e2b; }
+.music-caption span:last-child { color: #3b471e; font-size: .72em; }
+.music-player { display: grid; grid-template-columns: auto auto minmax(34px, 1fr) auto; gap: clamp(5px, 1vw, 15px); align-items: center; color: #3b471e; border: 1.5px solid #556039; border-radius: 9px; padding: clamp(5px, 1vw, 12px); }
+.music-play { display: grid; place-items: center; width: clamp(29px, 4vw, 45px); aspect-ratio: 1; border: 0; border-radius: 50%; background: #3b471e; color: #fff3d8; }
+.music-play:enabled:hover { background: #283211; }
+.music-play:disabled { opacity: .6; }
+.music-play-symbol { margin-left: 2px; width: 0; height: 0; border-block: 8px solid transparent; border-left: 12px solid currentColor; }
+.music-pause-symbol { width: 10px; height: 14px; border-inline: 3px solid currentColor; }
+.music-time { font: bold clamp(12px, 1.5vw, 19px)/1 var(--serif); font-variant-numeric: tabular-nums; }
+.music-seek { appearance: none; width: 100%; min-width: 0; height: 6px; margin: 0; border-radius: 8px; background: #c6ba91; cursor: pointer; }
+.music-seek::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; border: 0; border-radius: 50%; background: #3b471e; }
+.music-seek::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: #3b471e; }
+.music-answer { width: 100%; margin: clamp(16px, 4.6vw, 65px) 0 0; }
+.music-answer label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.music-answer :is(input, button) { font: 500 clamp(15px, 2.05vw, 26px)/1.15 var(--serif); }
+.music-answer input { min-height: clamp(43px, 5vw, 61px); padding-inline: 13px; color: #751b2c; border-color: #8b2630; background: #fff9ea35; }
+.music-answer input::placeholder { color: #87323c; opacity: 1; }
+.music-answer .primary-button { min-height: clamp(43px, 5vw, 61px); padding-inline: clamp(10px, 1.8vw, 24px); }
+.music-answer .feedback:empty { display: none; }
+.music-answer .music-next { margin-top: 13px; padding: 8px 13px; background: #e0a28d9c; }
+.music-answer .music-next:enabled:hover { background: #e0a28d; }
+@media (max-width: 700px) { .music-layout { grid-template-columns: minmax(0, 1fr); } .music-turntable { width: min(63%, 250px); } }
+
 .help-dialog {
   color-scheme: light;
   width: min(440px, calc(100% - 34px));
@@ -601,6 +723,7 @@ body:has(.gift-entry) { overflow: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .music-record[data-playing='true'] { animation-play-state: paused; }
   .gift-panel, .gift-untied, .gift-envelope { transition: none; }
   .gift-entry[data-phase] :is(.gift-letter-stage, .gift-letter-turntable, .gift-envelope-face-back, .gift-envelope-flap, .gift-letter) { animation: none; }
   .tile, .door-face { transition: none; }

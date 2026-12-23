@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../../scramble';
 import { makeMusicClips, OPENING_HOOK, ROUNDS } from './music-clips';
 
@@ -10,11 +10,30 @@ function normalizeTitle(value) {
   return value.toLowerCase().replace(/[^a-z]/g, '');
 }
 
+function formatTime(seconds) {
+  const whole = Math.floor(seconds);
+  return `${String(Math.floor(whole / 60)).padStart(2, '0')}:${String(whole % 60).padStart(2, '0')}`;
+}
+
+function Turntable({ playing = false }) {
+  return (
+    <div className="music-turntable" aria-hidden="true">
+      <span className="music-record" data-playing={playing} />
+      <span className="music-spindle" />
+      <span className="music-tonearm" />
+    </div>
+  );
+}
+
 function MusicRound({ clips, onSolve }) {
   const [round, setRound] = useState(0);
   const [answer, setAnswer] = useState('');
   const [incorrect, setIncorrect] = useState(false);
   const [audioUrl, setAudioUrl] = useState('');
+  const [playing, setPlaying] = useState(false);
+  const [position, setPosition] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const audio = useRef(null);
   const guess = normalizeTitle(answer);
   const lastRound = round === ROUNDS.length - 1;
 
@@ -27,36 +46,71 @@ function MusicRound({ clips, onSolve }) {
   function checkAnswer(event) {
     event.preventDefault();
     if (!guess) return;
-    if (guess === 'itsbeginningtolookalotlikechristmas') onSolve();
-    else setIncorrect(true);
+    if (guess === 'itsbeginningtolookalotlikechristmas') {
+      audio.current?.pause();
+      setPlaying(false);
+      onSolve();
+    } else setIncorrect(true);
   }
 
   function nextClip() {
+    audio.current?.pause();
+    setPlaying(false);
+    setPosition(0);
+    setDuration(0);
     setAudioUrl('');
     setRound(round + 1);
     setAnswer('');
     setIncorrect(false);
   }
 
+  function togglePlayback() {
+    const player = audio.current;
+    if (!player) return;
+    if (player.paused) player.play().catch(() => setPlaying(false));
+    else {
+      player.pause();
+      setPlaying(false);
+    }
+  }
+
   return (
-    <>
-      <div className="music-player">
-        <div className="group-caption"><span>{ROUNDS[round].title}</span><span className="count">Klipp {round + 1} av {ROUNDS.length}</span></div>
-        {audioUrl && <audio key={audioUrl} src={audioUrl} controls preload="metadata" aria-label={`${ROUNDS[round].title}, klipp ${round + 1}`} />}
-      </div>
-      <form className="minigame-form" onSubmit={checkAnswer}>
-        <label htmlFor="song-answer">Sangtittel</label>
-        <div className="minigame-form-row">
-          <input id="song-answer" value={answer} autoComplete="off" spellCheck={false} aria-invalid={incorrect}
-            aria-describedby="song-feedback" onChange={(event) => { setAnswer(event.target.value); setIncorrect(false); }} />
-          <button className="primary-button" type="submit" disabled={!guess}>Sjekk svaret <Icon name="arrow" /></button>
+    <div className="music-layout">
+      <Turntable playing={playing} />
+      <div className="music-controls">
+        <div className="music-caption"><span>{ROUNDS[round].title}</span><span>Klipp {round + 1} av {ROUNDS.length}</span></div>
+        <div className="music-player">
+          {audioUrl && <audio key={audioUrl} ref={audio} src={audioUrl} preload="metadata"
+            aria-label={`${ROUNDS[round].title}, klipp ${round + 1}`}
+            onLoadedMetadata={(event) => setDuration(event.currentTarget.duration)} onPlaying={() => setPlaying(true)}
+            onTimeUpdate={(event) => setPosition(event.currentTarget.currentTime)} onPause={() => setPlaying(false)}
+            onWaiting={() => setPlaying(false)} onEnded={() => setPlaying(false)} onError={() => setPlaying(false)} />}
+          <button className="music-play" type="button" aria-label={playing ? 'Sett på pause' : 'Spill av'} disabled={!audioUrl} onClick={togglePlayback}>
+            <span className={playing ? 'music-pause-symbol' : 'music-play-symbol'} aria-hidden="true" />
+          </button>
+          <span className="music-time">{formatTime(position)}</span>
+          <input className="music-seek" type="range" aria-label="Spole i klippet" min={0} max={duration || 0} step={.1}
+            value={Math.min(position, duration)} disabled={!duration} onChange={(event) => {
+              const time = Number(event.target.value);
+              if (audio.current) audio.current.currentTime = time;
+              setPosition(time);
+            }} />
+          <span className="music-time">{formatTime(duration)}</span>
         </div>
-        <p className={`feedback${incorrect ? ' incorrect' : ''}`} id="song-feedback" role="status">
-          {incorrect && (lastRound ? 'Prøv igjen. Du kan spille av klippet på nytt.' : 'Prøv igjen, eller gå videre til neste klipp.')}
-        </p>
-        {!lastRound && <button className="subtle-button" type="button" onClick={nextClip}>Gi opp og hør neste klipp <Icon name="arrow" /></button>}
-      </form>
-    </>
+        <form className="minigame-form music-answer" onSubmit={checkAnswer}>
+          <label htmlFor="song-answer">Sangtittel</label>
+          <div className="minigame-form-row">
+            <input id="song-answer" value={answer} placeholder="Skriv inn sangtittel her" autoComplete="off" spellCheck={false} aria-invalid={incorrect}
+              aria-describedby="song-feedback" onChange={(event) => { setAnswer(event.target.value); setIncorrect(false); }} />
+            <button className="primary-button" type="submit" disabled={!guess}>Sjekk svaret <Icon name="arrow" /></button>
+          </div>
+          <p className={`feedback${incorrect ? ' incorrect' : ''}`} id="song-feedback" role="status">
+            {incorrect && (lastRound ? 'Prøv igjen. Du kan spille av klippet på nytt.' : 'Prøv igjen, eller gå videre til neste klipp.')}
+          </p>
+          {!lastRound && <button className="subtle-button music-next" type="button" onClick={nextClip}>Gi opp og hør neste klipp <Icon name="arrow" /></button>}
+        </form>
+      </div>
+    </div>
   );
 }
 
@@ -101,8 +155,13 @@ export function MusicScramble({ onSolve }) {
 
   return (
     <div className="music-scramble" lang="nb">
-      <h2>Gjett julesangen</h2>
-      <p className="logic-instructions">Hør klippet og gjett sangtittelen. Står du fast, kan du gå videre til neste klipp.</p>
+      <div className="music-heading">
+        <h2>Gjett julesangen</h2>
+        <details className="music-instructions">
+          <summary aria-label="Slik spiller du">i</summary>
+          <p>Hør klippet og gjett sangtittelen. Står du fast, kan du gå videre til neste klipp.</p>
+        </details>
+      </div>
       {clips ? <MusicRound clips={clips} onSolve={onSolve} /> : (
         <form className="minigame-form music-setup" onSubmit={prepareRecording} hidden={loading && !error}>
           <p className="logic-instructions">Velg en lydfil for å lage de tre klippene.</p>
