@@ -6,10 +6,15 @@ import { Icon } from './scramble';
 
 const OPENED = 'julegave.envelope-opened';
 const PHASES = {
+  pulling: { next: 'turning', duration: 540 },
+  turning: { next: 'letter-opening', duration: 560 },
+  'letter-opening': { next: 'letter', duration: 820 },
   folding: { next: 'untying', duration: 380 },
-  untying: { next: 'opening', duration: 1050 },
+  untying: { next: 'untied', duration: 1050 },
+  untied: { next: 'opening', duration: 430 },
   opening: { next: 'open', duration: 980 },
 };
+const LETTER_PHASES = new Set(['pulling', 'turning', 'letter-opening', 'letter', 'folding']);
 
 function phaseDuration(phase) {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : (PHASES[phase]?.duration ?? 0);
@@ -95,24 +100,26 @@ export function GiftOpening({ children }) {
           <GiftArt phase={phase} />
           {phase === 'wrapped' && (
             <div className="gift-envelope-layer">
-              <button className="gift-envelope" onClick={() => setPhase('letter')}>
-                <span className="gift-envelope-seal" aria-hidden="true"><Icon name="sparkle" /></span>
-                <span className="gift-envelope-label">Åpne brevet</span>
-              </button>
+              <button className="gift-envelope" type="button" aria-label="Åpne brevet" onClick={() => setPhase('pulling')} />
               <Image className="gift-envelope-ribbon" src="/gift-opening/tied.webp" alt="" fill sizes="100vw" unoptimized />
             </div>
           )}
-          {(phase === 'letter' || phase === 'folding') && (
+          {LETTER_PHASES.has(phase) && (
             <div className="gift-letter-stage">
-              <div className="gift-letter-envelope" aria-hidden="true"><div className="gift-envelope-flap" /></div>
-              <article className="gift-letter">
-                <div className="gift-letter-ornament" aria-hidden="true"><Icon name="sparkle" /></div>
-                <h1 ref={letterHeading} tabIndex={-1}>God jul!</h1>
-                <p>Bak båndet venter sju små juleutfordringer. Hver oppgave gir dere en bokstav. Samle alle sju for å finne ut hva julegaven er.</p>
-                <p className="gift-letter-signoff">Lykke til!</p>
-                <button className="gift-letter-button" type="button" disabled={phase !== 'letter'} onClick={unwrap}>Pakk opp gaven <Icon name="arrow" /></button>
-              </article>
-              <div className="gift-letter-pocket" aria-hidden="true" />
+              <div className="gift-letter-turntable">
+                <div className="gift-envelope-face gift-envelope-face-front" aria-hidden="true" />
+                <div className="gift-envelope-face gift-envelope-face-back">
+                  <div className="gift-envelope-flap" aria-hidden="true" />
+                  <article className="gift-letter" inert={phase !== 'letter'} aria-hidden={phase !== 'letter'}>
+                    <h1 ref={letterHeading} tabIndex={-1}>God jul!</h1>
+                    <p>Julegaven i år er fortsatt hemmelig. Bak båndet venter sju små utfordringer.</p>
+                    <p>Løs dem, samle bokstavene og finn ut hva dere får til jul.</p>
+                    <p className="gift-letter-signoff">Lykke til!</p>
+                    <button className="gift-letter-button" type="button" disabled={phase !== 'letter'} onClick={unwrap}>Pakk opp gaven <Icon name="arrow" /></button>
+                  </article>
+                  <div className="gift-letter-pocket" aria-hidden="true" />
+                </div>
+              </div>
             </div>
           )}
         </section>

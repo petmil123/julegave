@@ -37,6 +37,30 @@ function makeStrip(material) {
   return mesh;
 }
 
+function makeEnvelope() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 640;
+  canvas.height = 384;
+  const context = canvas.getContext('2d');
+  const gradient = context.createLinearGradient(0, 0, 640, 384);
+  gradient.addColorStop(0, '#9c4654');
+  gradient.addColorStop(1, '#59182d');
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, 640, 384);
+  context.strokeStyle = '#bd7b7d90';
+  context.lineWidth = 2;
+  context.strokeRect(1, 1, 638, 382);
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  const material = new THREE.MeshStandardMaterial({ map, roughness: .94 });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(3.48, 2.088), material);
+  mesh.position.set(1.42, 1.27, .052);
+  mesh.rotation.z = -.225;
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
 function drawStrip(mesh, points, width, twist) {
   const curve = new THREE.CatmullRomCurve3(points.map((point) => new THREE.Vector3(...point)));
   const positions = mesh.geometry.attributes.position;
@@ -100,6 +124,8 @@ export function createGiftScene(canvas) {
     sheenColor: new THREE.Color('#9a243c'), sheenRoughness: .72, side: THREE.DoubleSide });
   const ribbon = new THREE.Group();
   scene.add(ribbon);
+  const envelope = makeEnvelope();
+  scene.add(envelope);
   const knot = new THREE.Mesh(new RoundedBoxGeometry(.68, .68, .53, 4, .15), velvet);
   knot.position.set(0, .28, .55);
   knot.rotation.z = -.08;
@@ -173,6 +199,9 @@ export function createGiftScene(canvas) {
     camera.aspect = displayWidth / displayHeight;
     camera.updateProjectionMatrix();
     width = HEIGHT * camera.aspect;
+    const envelopeScale = Math.min(1, width / 8.5);
+    envelope.scale.setScalar(envelopeScale);
+    envelope.position.x = 1.42 * envelopeScale;
     renderer.setSize(displayWidth, displayHeight, false);
     for (const { sign, panel } of leaves) {
       panel.scale.set(width / 2 + .025, HEIGHT + .1, 1);
@@ -184,8 +213,15 @@ export function createGiftScene(canvas) {
 
   function setPhase(phase, duration) {
     cancelAnimationFrame(frame);
+    envelope.visible = phase === 'wrapped' || phase === 'loading';
     const untying = phase === 'untying';
     const opening = phase === 'opening';
+    if (phase === 'untied') {
+      ribbonProgress = 1;
+      paperProgress = 0;
+      render();
+      return;
+    }
     if (!untying && !opening) { render(); return; }
     const started = performance.now();
     function animate(now) {
@@ -210,6 +246,8 @@ export function createGiftScene(canvas) {
       velvetTexture.dispose();
       paper.dispose();
       velvet.dispose();
+      envelope.material.map.dispose();
+      envelope.material.dispose();
       key.shadow.dispose();
       renderer.dispose();
     },
