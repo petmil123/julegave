@@ -11,37 +11,42 @@ const SPHERE = { type: 'Sphere' };
 const SIZE = 820;
 const CENTER = SIZE / 2;
 const RADIUS = CENTER - 12;
-const INITIAL_VIEW = [12, 30];
+const INITIAL_VIEW = [15, 19];
+const TILT = 22;
+const TILT_RADIANS = TILT * Math.PI / 180;
 
 function drawGlobe(canvas, view, country) {
   const context = canvas.getContext('2d');
-  const projection = geoOrthographic().rotate([-view[0], -view[1]]).scale(RADIUS).translate([CENTER, CENTER]);
+  const projection = geoOrthographic().rotate([-view[0], -view[1], TILT]).scale(RADIUS).translate([CENTER, CENTER]);
   const path = geoPath(projection, context);
   const ocean = context.createRadialGradient(300, 265, 40, CENTER, CENTER, RADIUS);
-  ocean.addColorStop(0, '#3a5e60');
-  ocean.addColorStop(1, '#1c353a');
+  ocean.addColorStop(0, '#475224');
+  ocean.addColorStop(1, '#283410');
+  const land = context.createRadialGradient(270, 235, 30, CENTER, CENTER, RADIUS);
+  land.addColorStop(0, '#c9cc91');
+  land.addColorStop(1, '#abb477');
 
   context.clearRect(0, 0, SIZE, SIZE);
   context.beginPath();
   path(SPHERE);
   context.fillStyle = ocean;
   context.fill();
-  context.strokeStyle = '#d5ba80';
+  context.strokeStyle = '#485027';
   context.lineWidth = 2;
   context.stroke();
 
   context.beginPath();
   path(GRATICULE);
-  context.strokeStyle = '#fff3d628';
+  context.strokeStyle = '#d8dc9c42';
   context.lineWidth = 1;
   context.stroke();
 
   context.beginPath();
   path(MAP);
-  context.fillStyle = '#adbb8e';
+  context.fillStyle = land;
   context.fill();
-  context.strokeStyle = '#3c5a50';
-  context.lineWidth = 1;
+  context.strokeStyle = '#48522a';
+  context.lineWidth = 1.35;
   context.stroke();
 
   if (!country) return;
@@ -108,8 +113,10 @@ export function CountryGlobe({ focus }) {
     const origin = drag.current;
     if (!origin || origin.pointerId !== event.pointerId) return;
     const degreesPerPixel = 180 / event.currentTarget.clientWidth;
-    rotate(origin.view[0] - (event.clientX - origin.x) * degreesPerPixel,
-      origin.view[1] + (event.clientY - origin.y) * degreesPerPixel);
+    const x = event.clientX - origin.x;
+    const y = event.clientY - origin.y;
+    rotate(origin.view[0] - (x * Math.cos(TILT_RADIANS) - y * Math.sin(TILT_RADIANS)) * degreesPerPixel,
+      origin.view[1] + (y * Math.cos(TILT_RADIANS) + x * Math.sin(TILT_RADIANS)) * degreesPerPixel);
   }
 
   function endDrag(event) {

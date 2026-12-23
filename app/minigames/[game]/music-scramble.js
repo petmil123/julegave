@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { GameHeading } from '../../game-frame';
 import { Icon } from '../../scramble';
 import { makeMusicClips, OPENING_HOOK, ROUNDS } from './music-clips';
 
@@ -155,13 +156,7 @@ export function MusicScramble({ onSolve }) {
 
   return (
     <div className="music-scramble" lang="nb">
-      <div className="music-heading">
-        <h2>Gjett julesangen</h2>
-        <details className="music-instructions">
-          <summary aria-label="Slik spiller du">i</summary>
-          <p>Hør klippet og gjett sangtittelen. Står du fast, kan du gå videre til neste klipp.</p>
-        </details>
-      </div>
+      <GameHeading title="Gjett julesangen" instructions="Hør klippet og gjett sangtittelen. Står du fast, kan du gå videre til neste klipp." />
       {clips ? <MusicRound clips={clips} onSolve={onSolve} /> : (
         <form className="minigame-form music-setup" onSubmit={prepareRecording} hidden={loading && !error}>
           <p className="logic-instructions">Velg en lydfil for å lage de tre klippene.</p>

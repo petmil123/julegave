@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { GameHeading } from '../../game-frame';
 import { Icon } from '../../scramble';
 
 const ALPHABET = Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZÆØÅ');
@@ -28,8 +29,7 @@ export function LetterLogic({ solution, onSolve }) {
 
   return (
     <div className="letter-logic" lang="nb">
-      <h2>Hvilken bokstav er det?</h2>
-      <p className="logic-instructions">Klikk på bokstavene du vil stryke. Klikk igjen for å ta dem tilbake.</p>
+      <GameHeading title="Hvilken bokstav er det?" instructions="Klikk på bokstavene du vil stryke. Klikk igjen for å ta dem tilbake. La én bokstav stå igjen." />
 
       <ol className="logic-clues">
         <li>Bokstaven er mellom 2 konsonanter i alfabetet</li>
@@ -37,7 +37,7 @@ export function LetterLogic({ solution, onSolve }) {
         <li>Bokstaven kan skrives uten rette linjer</li>
       </ol>
 
-      <div className="group-caption" id="logic-alphabet">
+      <div className="visually-hidden" id="logic-alphabet">
         <span>Det norske alfabetet</span>
         <span className="count">{remaining.length} igjen</span>
       </div>
@@ -49,7 +49,7 @@ export function LetterLogic({ solution, onSolve }) {
       </div>
 
       <p className={`feedback${incorrect ? ' incorrect' : ''}`} role="status">
-        {incorrect ? 'Prøv igjen. Bokstaven må passe med alle tre ledetrådene.' : 'La én bokstav stå igjen.'}
+        {incorrect ? 'Prøv igjen. Bokstaven må passe med alle tre ledetrådene.' : ''}
       </p>
       <div className="board-actions logic-actions">
         <button className="subtle-button" type="button" disabled={!eliminated.length}

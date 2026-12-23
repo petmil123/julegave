@@ -1,6 +1,18 @@
 import Link from 'next/link';
 import { CalendarTrim } from './calendar-trim';
 
+export function GameHeading({ title, instructions }) {
+  return (
+    <div className="game-heading">
+      <h2>{title}</h2>
+      <details className="game-instructions">
+        <summary aria-label="Slik spiller du">i</summary>
+        <p>{instructions}</p>
+      </details>
+    </div>
+  );
+}
+
 export function GameFrame({ children, title }) {
   return (
     <main className="calendar-display game-display">

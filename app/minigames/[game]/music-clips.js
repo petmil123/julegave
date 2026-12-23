@@ -4,8 +4,8 @@ export const OPENING_HOOK = 34;
 
 export const ROUNDS = [
   { title: 'Baklengs', reverse: true, speed: 1 },
-  { title: 'Saktere', reverse: false, speed: 0.75 },
-  { title: 'Raskere', reverse: false, speed: 1.3 },
+  { title: 'Raskere', reverse: false, speed: 2 },
+  { title: 'Saktere', reverse: false, speed: 0.5 },
 ];
 
 function encodeClip(samples, start, frames, { reverse, speed }) {

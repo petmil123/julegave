@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { geoDistance } from 'd3-geo';
+import { GameHeading } from '../../game-frame';
 import { Icon } from '../../scramble';
 import { CountryGlobe } from './country-globe';
 import countryData from './countries.json';
@@ -92,8 +93,7 @@ export function CountryGuess({ onSolve }) {
 
   return (
     <div className="country-guess" lang="nb">
-      <h2>Finn landet</h2>
-      <p className="logic-instructions">Gjett et land. Avstanden og kompassretningen viser veien til det hemmelige landet.</p>
+      <GameHeading title="Finn landet" instructions="Gjett et land. Avstanden og kompassretningen viser veien til det hemmelige landet." />
       <div className="country-layout">
         <CountryGlobe focus={latest} />
         <div className="country-controls">
@@ -104,13 +104,13 @@ export function CountryGuess({ onSolve }) {
             </div>
           ) : (
             <form className="minigame-form" onSubmit={checkCountry}>
-              <label htmlFor="country-input">Gjett et land</label>
+              <label className="visually-hidden" htmlFor="country-input">Gjett et land</label>
               <div className="minigame-form-row">
                 <div className="country-autocomplete">
                   <input id="country-input" role="combobox" aria-autocomplete="list" aria-expanded={showSuggestions}
                     aria-controls={showSuggestions ? 'country-options' : undefined}
                     aria-activedescendant={showSuggestions && activeIndex >= 0 ? `country-option-${suggestions[activeIndex].id}` : undefined}
-                    value={input} autoComplete="off" spellCheck={false} aria-invalid={Boolean(error)}
+                    value={input} placeholder="Skriv inn et land" autoComplete="off" spellCheck={false} aria-invalid={Boolean(error)}
                     onFocus={() => setSuggestionsOpen(true)} onBlur={closeSuggestions} onKeyDown={navigateSuggestions}
                     onChange={(event) => { setInput(event.target.value); setError(''); setActiveIndex(-1); setSuggestionsOpen(true); }} />
                   {showSuggestions && (
