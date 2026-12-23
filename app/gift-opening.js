@@ -25,7 +25,8 @@ function phaseDuration(phase) {
 function GiftArt({ phase }) {
   const canvas = useRef(null);
   const scene = useRef(null);
-  const [rendered, setRendered] = useState(false);
+  const [artStatus, setArtStatus] = useState('loading');
+  const rendered = artStatus === 'rendered';
   const applyCurrentPhase = useEffectEvent((instance) => instance.setPhase(phase, phaseDuration(phase)));
 
   useEffect(() => {
@@ -39,10 +40,10 @@ function GiftArt({ phase }) {
       applyCurrentPhase(scene.current);
       // Leave the still in place while the first WebGL frame is composited.
       revealFrame = requestAnimationFrame(() => {
-        revealFrame = requestAnimationFrame(() => setRendered(true));
+        revealFrame = requestAnimationFrame(() => setArtStatus('rendered'));
       });
     }).catch(() => {
-      if (active) setRendered(false);
+      if (active) setArtStatus('fallback');
     });
     return () => {
       active = false;
@@ -68,7 +69,12 @@ function GiftArt({ phase }) {
       </div>
       <canvas className="gift-canvas" ref={canvas} />
       {!rendered && (phase === 'loading' || phase === 'wrapped') && (
-        <Image className="gift-image" src="/gift-opening/wrapped-preview.webp" alt="" fill sizes="100vw" preload unoptimized />
+        <picture>
+          {artStatus === 'fallback' && (
+            <source media="(prefers-reduced-motion: no-preference)" srcSet="/gift-opening/wrapped-nudge.webp" />
+          )}
+          <Image className="gift-image" src="/gift-opening/wrapped-preview.webp" alt="" fill sizes="100vw" preload unoptimized />
+        </picture>
       )}
     </div>
   );

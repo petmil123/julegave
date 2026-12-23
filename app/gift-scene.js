@@ -4,6 +4,9 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 const HEIGHT = 8;
 const SEGMENTS = 44;
 const CROSS_SEGMENTS = 6;
+const ENVELOPE_ANGLE = -.225;
+const ENVELOPE_NUDGE_DELAY = 3000;
+const ENVELOPE_NUDGE_DURATION = 640;
 
 function makeVelvetTexture() {
   const canvas = document.createElement('canvas');
@@ -63,7 +66,7 @@ function makeEnvelope(palette) {
   const material = new THREE.MeshBasicMaterial({ map });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(3.48, 2.088), material);
   mesh.position.set(1.42, 1.27, .052);
-  mesh.rotation.z = -.225;
+  mesh.rotation.z = ENVELOPE_ANGLE;
   mesh.castShadow = true;
   return mesh;
 }
@@ -168,6 +171,9 @@ export function createGiftScene(canvas, paperImage) {
 
   let width = HEIGHT;
   let frame = 0;
+  let envelopeTimer;
+  let currentPhase = 'loading';
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let ribbonProgress = 0;
   let paperProgress = 0;
   let previousRibbon = -1;
@@ -264,9 +270,40 @@ export function createGiftScene(canvas, paperImage) {
     render();
   }
 
-  function setPhase(phase, duration) {
+  function stopEnvelopeNudge() {
+    clearTimeout(envelopeTimer);
     cancelAnimationFrame(frame);
+    envelope.rotation.z = ENVELOPE_ANGLE;
+  }
+
+  function scheduleEnvelopeNudge() {
+    if (reduceMotion.matches) return;
+    envelopeTimer = window.setTimeout(() => {
+      const start = performance.now();
+      function nudge(now) {
+        const progress = Math.min(1, (now - start) / ENVELOPE_NUDGE_DURATION);
+        const wiggle = Math.sin(progress * Math.PI * 4) * Math.sin(progress * Math.PI) ** 2;
+        envelope.rotation.z = ENVELOPE_ANGLE + .067 * wiggle;
+        render();
+        if (progress < 1) frame = requestAnimationFrame(nudge);
+        else scheduleEnvelopeNudge();
+      }
+      frame = requestAnimationFrame(nudge);
+    }, ENVELOPE_NUDGE_DELAY);
+  }
+
+  function updateNudgePreference() {
+    if (currentPhase !== 'wrapped') return;
+    stopEnvelopeNudge();
+    render();
+    scheduleEnvelopeNudge();
+  }
+
+  function setPhase(phase, duration) {
+    stopEnvelopeNudge();
+    currentPhase = phase;
     envelope.visible = phase === 'wrapped' || phase === 'loading';
+    if (phase === 'wrapped') scheduleEnvelopeNudge();
     const untying = phase === 'untying';
     const opening = phase === 'opening';
     if (phase === 'untied') {
@@ -289,11 +326,13 @@ export function createGiftScene(canvas, paperImage) {
 
   resize();
   window.addEventListener('resize', resize);
+  reduceMotion.addEventListener('change', updateNudgePreference);
   return {
     setPhase,
     dispose() {
-      cancelAnimationFrame(frame);
+      stopEnvelopeNudge();
       window.removeEventListener('resize', resize);
+      reduceMotion.removeEventListener('change', updateNudgePreference);
       scene.traverse((object) => object.geometry?.dispose());
       paperTexture.dispose();
       velvetTexture.dispose();
