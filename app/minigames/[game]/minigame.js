@@ -8,6 +8,7 @@ import { awardLetter, useEarnedCount } from '../progress';
 import { LetterLogic } from './letter-logic';
 import { MusicScramble } from './music-scramble';
 import { PictureRebus } from './picture-rebus';
+import { WordGuess } from './word-guess';
 
 const CountryGuess = dynamic(() => import('./country-guess').then((module) => module.CountryGuess));
 
@@ -48,6 +49,7 @@ export function Minigame({ game }) {
       <button className="primary-button" type="button" onClick={completeGame}>Fullfør oppgaven <Icon name="gift" /></button>
     </div>
   );
+  if (letter === 'N') return <WordGuess onSolve={completeGame} />;
   if (letter === 'R') return <PictureRebus onSolve={completeGame} />;
 
   return <button className="primary-button" type="button" onClick={completeGame}><Icon name="gift" /> Reveal letter</button>;
