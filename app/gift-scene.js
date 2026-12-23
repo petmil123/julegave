@@ -5,7 +5,7 @@ const HEIGHT = 8;
 const SEGMENTS = 44;
 const CROSS_SEGMENTS = 6;
 
-function makeTexture(palette, stripes) {
+function makeVelvetTexture() {
   const canvas = document.createElement('canvas');
   canvas.width = 768;
   canvas.height = 384;
@@ -13,12 +13,11 @@ function makeTexture(palette, stripes) {
   const image = context.createImageData(canvas.width, canvas.height);
   for (let y = 0; y < canvas.height; y++) {
     for (let x = 0; x < canvas.width; x++) {
-      const base = palette[Math.floor(x * stripes / canvas.width) % palette.length];
       const grain = (Math.random() - .5) * 20 + Math.sin(y * 1.7 + x * .68) * 3;
       const offset = (y * canvas.width + x) * 4;
-      image.data[offset] = base[0] + grain;
-      image.data[offset + 1] = base[1] + grain;
-      image.data[offset + 2] = base[2] + grain;
+      image.data[offset] = 93 + grain;
+      image.data[offset + 1] = 4 + grain * .25;
+      image.data[offset + 2] = 16 + grain * .5;
       image.data[offset + 3] = 255;
     }
   }
@@ -37,27 +36,35 @@ function makeStrip(material) {
   return mesh;
 }
 
-function makeEnvelope() {
+function makeEnvelope(palette) {
   const canvas = document.createElement('canvas');
   canvas.width = 640;
   canvas.height = 384;
   const context = canvas.getContext('2d');
-  const gradient = context.createLinearGradient(0, 0, 640, 384);
-  gradient.addColorStop(0, '#9c4654');
-  gradient.addColorStop(1, '#59182d');
+  // Match the radial paper finish on the CSS envelope used for the pull animation.
+  const centerX = canvas.width * .24;
+  const centerY = canvas.height * .10;
+  const radiusX = canvas.width - centerX;
+  const radiusY = canvas.height - centerY;
+  context.save();
+  context.translate(centerX, centerY);
+  context.scale(radiusX, radiusY);
+  const gradient = context.createRadialGradient(0, 0, 0, 0, 0, Math.SQRT2 * .76);
+  gradient.addColorStop(0, palette.getPropertyValue('--envelope-front-highlight').trim());
+  gradient.addColorStop(1, palette.getPropertyValue('--envelope-front-red').trim());
   context.fillStyle = gradient;
-  context.fillRect(0, 0, 640, 384);
-  context.strokeStyle = '#bd7b7d90';
+  context.fillRect(-centerX / radiusX, -centerY / radiusY, canvas.width / radiusX, canvas.height / radiusY);
+  context.restore();
+  context.strokeStyle = palette.getPropertyValue('--envelope-edge').trim();
   context.lineWidth = 2;
   context.strokeRect(1, 1, 638, 382);
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
-  const material = new THREE.MeshStandardMaterial({ map, roughness: .94 });
+  const material = new THREE.MeshBasicMaterial({ map });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(3.48, 2.088), material);
   mesh.position.set(1.42, 1.27, .052);
   mesh.rotation.z = -.225;
   mesh.castShadow = true;
-  mesh.receiveShadow = true;
   return mesh;
 }
 
@@ -99,7 +106,7 @@ function blend(from, to, amount) {
   return from.map((point, index) => point.map((axis, axisIndex) => THREE.MathUtils.lerp(axis, to[index][axisIndex], amount)));
 }
 
-export function createGiftScene(canvas) {
+export function createGiftScene(canvas, paperImage) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.setClearColor(0x000000, 0);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
@@ -110,8 +117,8 @@ export function createGiftScene(canvas) {
   const depth = HEIGHT / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
   camera.position.set(0, 0, depth);
 
-  const ambient = new THREE.HemisphereLight(0xffe8c6, 0x4a3030, 1.75);
-  const key = new THREE.DirectionalLight(0xffe0ba, 2.6);
+  const ambient = new THREE.HemisphereLight(0xfff2eb, 0x482830, 1.45);
+  const key = new THREE.DirectionalLight(0xfff1ed, 2.6);
   key.position.set(-4, 5, 8);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
@@ -121,16 +128,20 @@ export function createGiftScene(canvas) {
   key.shadow.radius = 3;
   scene.add(ambient, key);
 
-  const paperTexture = makeTexture([[58, 71, 32], [133, 151, 77]], 25);
-  const paper = new THREE.MeshStandardMaterial({ map: paperTexture, roughness: .98, side: THREE.DoubleSide });
-  const velvetTexture = makeTexture([[127, 14, 37]], 1);
-  const velvet = new THREE.MeshPhysicalMaterial({ map: velvetTexture, roughness: .72, sheen: .8,
-    sheenColor: new THREE.Color('#9a243c'), sheenRoughness: .72, side: THREE.DoubleSide });
+  const paperTexture = new THREE.Texture(paperImage);
+  paperTexture.colorSpace = THREE.SRGBColorSpace;
+  paperTexture.anisotropy = 4;
+  paperTexture.needsUpdate = true;
+  const paper = new THREE.MeshBasicMaterial({ map: paperTexture, side: THREE.DoubleSide });
+  const paperShadow = new THREE.ShadowMaterial({ color: '#201710', opacity: .42 });
+  const velvetTexture = makeVelvetTexture();
+  const velvet = new THREE.MeshPhysicalMaterial({ map: velvetTexture, roughness: .72, specularIntensity: .25, sheen: .8,
+    sheenColor: new THREE.Color('#8f1023'), sheenRoughness: .72, side: THREE.DoubleSide });
   const ribbon = new THREE.Group();
   scene.add(ribbon);
   const vertical = makeStrip(velvet);
   ribbon.add(vertical);
-  const envelope = makeEnvelope();
+  const envelope = makeEnvelope(getComputedStyle(canvas));
   scene.add(envelope);
   const knot = new THREE.Mesh(new RoundedBoxGeometry(.68, .68, .53, 4, .15), velvet);
   knot.position.set(0, .28, .55);
@@ -144,7 +155,10 @@ export function createGiftScene(canvas) {
     const uv = geometry.attributes.uv;
     for (let index = 0; index < uv.count; index++) uv.setX(index, (uv.getX(index) + (sign > 0 ? 1 : 0)) / 2);
     const panel = new THREE.Mesh(geometry, paper);
-    panel.receiveShadow = true;
+    const shadow = new THREE.Mesh(geometry.clone(), paperShadow);
+    shadow.position.z = .004;
+    shadow.receiveShadow = true;
+    panel.add(shadow);
     pivot.add(panel);
     scene.add(pivot);
     const strips = Array.from({ length: 3 }, () => makeStrip(velvet));
@@ -233,6 +247,10 @@ export function createGiftScene(canvas) {
     const displayHeight = canvas.clientHeight || window.innerHeight;
     camera.aspect = displayWidth / displayHeight;
     camera.updateProjectionMatrix();
+    // Match the calendar's centered cover crop across both paper panels.
+    const paperAspect = paperImage.naturalWidth / paperImage.naturalHeight;
+    paperTexture.repeat.set(Math.min(1, camera.aspect / paperAspect), Math.min(1, paperAspect / camera.aspect));
+    paperTexture.offset.set((1 - paperTexture.repeat.x) / 2, (1 - paperTexture.repeat.y) / 2);
     width = HEIGHT * camera.aspect;
     const envelopeScale = Math.min(1, width / 8.5);
     envelope.scale.setScalar(envelopeScale);
@@ -280,6 +298,7 @@ export function createGiftScene(canvas) {
       paperTexture.dispose();
       velvetTexture.dispose();
       paper.dispose();
+      paperShadow.dispose();
       velvet.dispose();
       envelope.material.map.dispose();
       envelope.material.dispose();

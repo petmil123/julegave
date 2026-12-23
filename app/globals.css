@@ -6,6 +6,9 @@
   --gold: #ebc782;
   --ink: #213a2c;
   --muted: #626754;
+  --paper-vignette: radial-gradient(ellipse at center, transparent 35%, #171a13a8 100%);
+  --striped-paper: url('/calendar/striped-paper.webp') center / cover,
+    repeating-linear-gradient(90deg, #3f4728 0 2vw, #818b58 2vw 4vw);
   --sans: 'Trebuchet MS', Arial, sans-serif;
   --serif: Georgia, 'Times New Roman', serif;
 }
@@ -53,6 +56,12 @@ h1 { font: 500 clamp(51px, 6.6vw, 85px)/.99 var(--serif); letter-spacing: -.061e
 .gift-calendar:focus { outline: none; }
 body:has(.gift-entry) { overflow: hidden; }
 .gift-entry {
+  --envelope-front-highlight: #4d0b16;
+  --envelope-front-red: #35060d;
+  --envelope-highlight: #701623;
+  --envelope-red: #510e18;
+  --envelope-shadow: #33080e;
+  --envelope-edge: #69232d;
   position: fixed;
   inset: 0;
   z-index: 10;
@@ -60,18 +69,21 @@ body:has(.gift-entry) { overflow: hidden; }
   overflow: hidden;
 }
 .gift-art, .gift-canvas, .gift-panels, .gift-panel { position: absolute; inset: 0; }
-.gift-canvas { display: block; width: 100%; height: 100%; visibility: hidden; }
-.gift-art[data-rendered='true'] .gift-canvas { visibility: visible; }
+.gift-art::after { content: ''; position: absolute; inset: 0; background: var(--paper-vignette); pointer-events: none; }
+.gift-entry:is([data-phase='loading'], [data-phase='wrapped']) .gift-art[data-rendered='false']::after { opacity: 0; }
+.gift-entry[data-phase='opening'] .gift-art::after { opacity: 0; transition: opacity 400ms ease; }
+.gift-canvas { display: block; width: 100%; height: 100%; }
 .gift-art[data-rendered='true'] .gift-panels { visibility: hidden; }
 .gift-panels { perspective: 1500px; }
 .gift-panel {
-  background: repeating-linear-gradient(90deg, #40502d 0 2.25vw, #939d62 2.25vw 4.5vw);
+  background: var(--striped-paper);
   transition: transform 960ms cubic-bezier(.65, .08, .26, 1);
 }
 .gift-panel-left { clip-path: inset(0 50% 0 0); transform-origin: left center; }
 .gift-panel-right { clip-path: inset(0 0 0 50%); transform-origin: right center; }
 .gift-image { object-fit: cover; object-position: center; }
 .gift-untied { opacity: 0; transition: opacity 500ms ease; }
+.gift-entry:is([data-phase='untying'], [data-phase='untied'], [data-phase='opening']) .gift-tied { opacity: 0; transition: opacity 500ms ease; }
 .gift-entry:is([data-phase='untying'], [data-phase='untied'], [data-phase='opening']) .gift-untied { opacity: 1; }
 .gift-entry[data-phase='opening'] { pointer-events: none; }
 .gift-entry[data-phase='opening'] .gift-panel-left { transform: translateX(-8%) rotateY(-94deg); }
@@ -80,45 +92,20 @@ body:has(.gift-entry) { overflow: hidden; }
 
 .gift-envelope-layer {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: max(100vw, 150vh);
-  aspect-ratio: 3 / 2;
-  transform: translate(-50%, -50%);
-  perspective: 1100px;
-}
-.gift-art[data-rendered='true'] ~ .gift-envelope-layer .gift-envelope-ribbon { display: none; }
-.gift-envelope-ribbon {
-  z-index: 2;
-  pointer-events: none;
-  clip-path: polygon(0 35.4%, 46.2% 35.4%, 46.2% 0, 53.5% 0, 53.5% 34%, 56% 30%, 60% 26%, 64% 23%, 69% 20%, 72% 19%, 73% 20%, 74% 25%, 75% 35.4%, 100% 35.4%, 100% 48.9%, 53.5% 48.9%, 53.5% 100%, 46.2% 100%, 46.2% 48.9%, 0 48.9%);
+  inset: 0;
 }
 .gift-envelope {
   position: absolute;
-  z-index: 1;
-  left: 50%;
-  bottom: 64%;
-  width: min(43vh, 46vw);
-  aspect-ratio: 5 / 3;
-  padding: 0;
-  background: linear-gradient(145deg, #9c4654, #59182d);
-  border: 1px solid #aa6068;
-  border-radius: 4px;
-  transform: rotateY(-12deg) rotateZ(13deg);
-  transform-origin: bottom left;
-  box-shadow: 0 4px 8px #1e05087a, inset 0 0 24px #2f091626;
-  transition: transform 220ms ease, box-shadow 220ms ease;
-}
-.gift-envelope:hover, .gift-envelope:focus-visible { transform: translate3d(0, -12px, 45px) rotateX(-12deg) rotateZ(9deg); box-shadow: 0 10px 15px #1e05087a; }
-.gift-art[data-rendered='true'] ~ .gift-envelope-layer .gift-envelope {
   top: calc(50% - 34.8vh);
   left: calc(50% - 5.2vh);
-  bottom: auto;
   width: min(44vh, 46vw);
-  border-color: transparent;
+  aspect-ratio: 5 / 3;
+  padding: 0;
   background: transparent;
-  box-shadow: none;
+  border: 0;
+  border-radius: 4px;
   transform: rotateZ(13deg);
+  transform-origin: bottom left;
 }
 
 .gift-letter-stage {
@@ -140,16 +127,19 @@ body:has(.gift-entry) { overflow: hidden; }
   position: absolute;
   inset: 0;
   border-radius: 6px;
-  border: 1px solid #a75c61;
-  background: radial-gradient(ellipse at 24% 10%, #914957, transparent 76%), #662136;
+  border: 1px solid var(--envelope-edge);
+  background: radial-gradient(ellipse at 24% 10%, var(--envelope-highlight), transparent 76%), var(--envelope-red);
   backface-visibility: hidden;
   box-shadow: 0 16px 36px #23060fa6;
 }
-.gift-envelope-face-front { transform: translateZ(1px); }
+.gift-envelope-face-front {
+  background: radial-gradient(ellipse at 24% 10%, var(--envelope-front-highlight), transparent 76%), var(--envelope-front-red);
+  transform: translateZ(1px);
+}
 .gift-envelope-face-back {
   transform: rotateY(180deg) translateZ(1px);
   transform-style: preserve-3d;
-  background: linear-gradient(#43131f, #571727 40%, #642434);
+  background: linear-gradient(var(--envelope-shadow), var(--envelope-red));
 }
 .gift-entry[data-phase='pulling'] .gift-envelope-face-back { visibility: hidden; }
 .gift-entry[data-phase='turning'] .gift-envelope-face-back { animation: gift-show-back-face 560ms steps(1, end) both; }
@@ -157,7 +147,7 @@ body:has(.gift-entry) { overflow: hidden; }
   position: absolute;
   inset: -57% 0 auto;
   height: 58%;
-  background: linear-gradient(158deg, #99505e, #7e3448 55%, #6c293d);
+  background: linear-gradient(158deg, var(--envelope-highlight), var(--envelope-red) 75%);
   clip-path: polygon(0 100%, 3% 87%, 43% 7%, 47% 2%, 50% 0, 53% 2%, 57% 7%, 97% 87%, 100% 100%);
   transform-origin: center bottom;
   transform: translateZ(24px) rotateX(-180deg);
@@ -169,7 +159,7 @@ body:has(.gift-entry) { overflow: hidden; }
   inset: 1% 0 0;
   transform: translateZ(17px);
   border-radius: 0 0 5px 5px;
-  background: linear-gradient(105deg, #7f3a4a, #713044 52%, #67283c);
+  background: linear-gradient(105deg, var(--envelope-red), var(--envelope-shadow));
   clip-path: polygon(0 0, 24% 1.5%, 50% 2.7%, 76% 1.5%, 100% 0, 100% 100%, 0 100%);
   pointer-events: none;
 }
@@ -293,8 +283,7 @@ body:has(.gift-entry) { overflow: hidden; }
   place-items: center;
   min-height: 100svh;
   padding: 68px clamp(28px, 7.6vw, 110px);
-  background: radial-gradient(ellipse at center, transparent 35%, #171a13a8 100%), url('/calendar/striped-paper.webp') center / cover,
-    repeating-linear-gradient(90deg, #3f4728 0 2vw, #818b58 2vw 4vw);
+  background: var(--paper-vignette), var(--striped-paper);
 }
 .calendar-title { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .calendar-card {
@@ -798,7 +787,7 @@ body:has(.gift-entry) { overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
   .music-record[data-playing='true'] { animation-play-state: paused; }
-  .gift-panel, .gift-untied, .gift-envelope { transition: none; }
+  .gift-panel, .gift-entry[data-phase] :is(.gift-tied, .gift-untied), .gift-entry[data-phase='opening'] .gift-art::after { transition: none; }
   .gift-entry[data-phase] :is(.gift-letter-stage, .gift-letter-turntable, .gift-envelope-face-back, .gift-envelope-flap, .gift-letter) { animation: none; }
   .tile, .door-face { transition: none; }
   .kims-carpet { transition: none; }

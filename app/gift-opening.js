@@ -5,6 +5,8 @@ import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 're
 import { Icon } from './scramble';
 
 const OPENED = 'julegave.envelope-opened';
+const TIED_RIBBON = '/gift-opening/tied-ribbon.webp';
+const UNTIED_RIBBON = '/gift-opening/untied-ribbon.webp';
 const PHASES = {
   pulling: { next: 'turning', duration: 540 },
   turning: { next: 'letter-opening', duration: 560 },
@@ -28,16 +30,23 @@ function GiftArt({ phase }) {
 
   useEffect(() => {
     let active = true;
-    import('./gift-scene').then(({ createGiftScene }) => {
+    let revealFrame;
+    const paperImage = new window.Image();
+    paperImage.src = '/calendar/striped-paper.webp';
+    Promise.all([import('./gift-scene'), paperImage.decode()]).then(([{ createGiftScene }]) => {
       if (!active) return;
-      scene.current = createGiftScene(canvas.current);
+      scene.current = createGiftScene(canvas.current, paperImage);
       applyCurrentPhase(scene.current);
-      setRendered(true);
+      // Leave the still in place while the first WebGL frame is composited.
+      revealFrame = requestAnimationFrame(() => {
+        revealFrame = requestAnimationFrame(() => setRendered(true));
+      });
     }).catch(() => {
       if (active) setRendered(false);
     });
     return () => {
       active = false;
+      cancelAnimationFrame(revealFrame);
       scene.current?.dispose();
       scene.current = null;
     };
@@ -52,12 +61,15 @@ function GiftArt({ phase }) {
       <div className="gift-panels">
         {['left', 'right'].map((side, index) => (
           <div key={side} className={`gift-panel gift-panel-${side}`}>
-            <Image className="gift-image gift-tied" src="/gift-opening/tied.webp" alt="" fill sizes="100vw" preload={index === 0} unoptimized />
-            <Image className="gift-image gift-untied" src="/gift-opening/untied.webp" alt="" fill sizes="100vw" loading="eager" unoptimized />
+            <Image className="gift-image gift-tied" src={TIED_RIBBON} alt="" fill sizes="100vw" preload={index === 0} unoptimized />
+            <Image className="gift-image gift-untied" src={UNTIED_RIBBON} alt="" fill sizes="100vw" loading="eager" unoptimized />
           </div>
         ))}
       </div>
       <canvas className="gift-canvas" ref={canvas} />
+      {!rendered && (phase === 'loading' || phase === 'wrapped') && (
+        <Image className="gift-image" src="/gift-opening/wrapped-preview.webp" alt="" fill sizes="100vw" preload unoptimized />
+      )}
     </div>
   );
 }
@@ -101,7 +113,6 @@ export function GiftOpening({ children }) {
           {phase === 'wrapped' && (
             <div className="gift-envelope-layer">
               <button className="gift-envelope" type="button" aria-label="Åpne brevet" onClick={() => setPhase('pulling')} />
-              <Image className="gift-envelope-ribbon" src="/gift-opening/tied.webp" alt="" fill sizes="100vw" unoptimized />
             </div>
           )}
           {LETTER_PHASES.has(phase) && (
