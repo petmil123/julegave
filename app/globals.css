@@ -535,25 +535,33 @@ body:has(.gift-entry) { overflow: hidden; }
 .logic-actions :is(.subtle-button, .primary-button) { min-height: clamp(40px, 4.2vw, 55px); padding-inline: clamp(12px, 2vw, 26px); border-radius: 10px; font: 500 clamp(16px, 2vw, 25px)/1.1 var(--serif); }
 .logic-actions .subtle-button { background: #e4aa9a9c; }
 .logic-actions .subtle-button:enabled:hover { background: #e4aa9a; }
-.minigame-board:has(.picture-rebus) { width: min(100%, 920px); }
 .rebus-equation {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) repeat(4, auto minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.13fr) auto minmax(0, .94fr) auto minmax(0, 1.06fr) auto minmax(0, .89fr) auto minmax(0, .99fr);
   align-items: center;
-  gap: clamp(3px, 1vw, 11px);
-  margin-block: 22px;
+  gap: clamp(1px, .42vw, 6px);
+  margin: clamp(24px, 4vw, 55px) clamp(-65px, -4.55vw, -12px) clamp(24px, 4vw, 56px);
 }
 .rebus-picture {
   position: relative;
   min-width: 0;
-  aspect-ratio: 1;
-  overflow: hidden;
-  border: 1px solid #b49b65;
-  border-radius: 8px;
-  background: #eadbbe;
+  aspect-ratio: var(--piece-ratio, 1);
 }
-.rebus-picture img { object-fit: cover; }
-.rebus-operator { color: #862f3b; font: 500 clamp(18px, 3.3vw, 31px)/1 var(--serif); }
+.rebus-picture img { object-fit: contain; }
+.rebus-rom { --piece-ratio: 304 / 315; clip-path: polygon(0 13%, 8% 9%, 31% 0, 64% 11%, 89% 4%, 98% 7%, 96% 43%, 96% 55%, 97% 72%, 98% 82%, 40% 100%, 13% 89%, 0 83%); }
+.rebus-hjul { --piece-ratio: 245 / 280; clip-path: ellipse(48.5% 50% at 50% 50%); }
+.rebus-sko { --piece-ratio: 285 / 244; clip-path: polygon(0 63%, 7% 50%, 16% 42%, 23% 24%, 24% 13%, 36% 8%, 50% 10%, 73% 0, 79% 8%, 79% 17%, 91% 18%, 98% 26%, 100% 59%, 95% 65%, 72% 81%, 50% 96%, 23% 99%, 10% 94%, 7% 86%, 8% 75%, 0 71%); }
+.rebus-skje { --piece-ratio: 242 / 285; clip-path: polygon(0 93%, 0 83%, 12% 71%, 32% 55%, 45% 43%, 47% 28%, 56% 14%, 68% 6%, 80% 1%, 91% 0, 97% 5%, 100% 16%, 97% 27%, 86% 42%, 72% 47%, 61% 46%, 49% 55%, 35% 70%, 31% 79%, 20% 94%, 12% 99%, 4% 100%); }
+.rebus-kje { --piece-ratio: 260 / 311; clip-path: polygon(0 3%, 5% 0, 12% 3%, 19% 7%, 26% 4%, 46% 7%, 56% 9%, 64% 4%, 67% 8%, 64% 16%, 57% 23%, 76% 23%, 85% 26%, 87% 16%, 92% 13%, 97% 16%, 100% 23%, 98% 48%, 100% 86%, 96% 91%, 88% 92%, 82% 87%, 79% 73%, 72% 84%, 70% 89%, 63% 89%, 57% 96%, 47% 100%, 37% 98%, 32% 92%, 23% 94%, 15% 92%, 13% 86%, 16% 69%, 16% 53%, 11% 37%, 12% 20%, 4% 12%); }
+.rebus-operator { color: #862f3b; font: bold clamp(17px, 3.4vw, 45px)/1 var(--serif); }
+.picture-rebus .rebus-answer { width: min(100%, 930px); }
+.rebus-answer .minigame-form-row { gap: clamp(8px, 1.4vw, 20px); }
+.rebus-answer.minigame-form :is(input, .primary-button) { min-height: clamp(43px, 5vw, 70px); border-radius: 12px; font: 500 clamp(16px, 2.25vw, 32px)/1.15 var(--serif); }
+.rebus-answer.minigame-form input { padding-inline: clamp(10px, 1.8vw, 24px); color: #821e2c; border: 1.5px solid #8b2630; background: #fff9ea35; }
+.rebus-answer input::placeholder { color: #87323c; opacity: 1; }
+.rebus-answer .primary-button { padding-inline: clamp(14px, 3vw, 43px); }
+.rebus-answer .feedback:empty { display: none; }
+@media (max-width: 700px) { .rebus-equation { margin-inline: -10px; } }
 .minigame-form { width: min(100%, 480px); margin-inline: auto; }
 .minigame-form label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: bold; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
