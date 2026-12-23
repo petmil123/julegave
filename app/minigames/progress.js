@@ -4,6 +4,7 @@ import { useSyncExternalStore } from 'react';
 import { REWARD_LETTERS } from './letters';
 
 const STORAGE_KEY = 'julegave.letters-earned';
+const SOLVED_KEY = 'julegave.scramble-solved';
 const PROGRESS_EVENT = 'julegave:progress';
 
 function readProgress() {
@@ -24,6 +25,20 @@ export function useEarnedCount() {
   return useSyncExternalStore(subscribe, readProgress, () => null);
 }
 
+function readSolved() {
+  return window.localStorage.getItem(SOLVED_KEY) === 'true';
+}
+
+export function useScrambleSolved() {
+  return useSyncExternalStore(subscribe, readSolved, () => false);
+}
+
+export function markScrambleSolved() {
+  if (readProgress() !== REWARD_LETTERS.length || readSolved()) return;
+  window.localStorage.setItem(SOLVED_KEY, 'true');
+  window.dispatchEvent(new Event(PROGRESS_EVENT));
+}
+
 export function awardLetter(game) {
   if (game !== readProgress() + 1 || game > REWARD_LETTERS.length) return;
   window.localStorage.setItem(STORAGE_KEY, String(game));
@@ -32,5 +47,6 @@ export function awardLetter(game) {
 
 export function restartMinigames() {
   window.localStorage.removeItem(STORAGE_KEY);
+  window.localStorage.removeItem(SOLVED_KEY);
   window.dispatchEvent(new Event(PROGRESS_EVENT));
 }

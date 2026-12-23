@@ -42,7 +42,7 @@ export function HelpDialog() {
   );
 }
 
-export function Scramble({ onRestartMinigames }) {
+export function Scramble({ onRestartMinigames, onSolve }) {
   const [bank, setBank] = useState(REWARD_LETTERS);
   const [slots, setSlots] = useState(EMPTY_SLOTS);
   const [result, setResult] = useState('');
@@ -92,7 +92,10 @@ export function Scramble({ onRestartMinigames }) {
   }
 
   function checkWord() {
-    if (count === slots.length && !won) setResult(slots.join('') === ANSWER ? 'correct' : 'incorrect');
+    if (count !== slots.length || won) return;
+    const correct = slots.join('') === ANSWER;
+    setResult(correct ? 'correct' : 'incorrect');
+    if (correct) onSolve?.();
   }
 
   const handleKey = useEffectEvent((event) => {

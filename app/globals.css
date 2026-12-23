@@ -50,8 +50,6 @@ a.wordmark { color: inherit; }
 .footer svg { fill: currentColor; stroke: none; }
 h1, h2, p { margin: 0; }
 h1 { font: 500 clamp(51px, 6.6vw, 85px)/.99 var(--serif); letter-spacing: -.061em; }
-.calendar-home { padding-block: 45px 14px; }
-.calendar-home > h1 { margin-bottom: 26px; color: var(--cream); font-size: clamp(46px, 6vw, 72px); text-align: center; }
 .gift-calendar:focus { outline: none; }
 body:has(.gift-entry) { overflow: hidden; }
 .gift-entry {
@@ -289,59 +287,103 @@ body:has(.gift-entry) { overflow: hidden; }
 .footer { display: flex; justify-content: center; align-items: center; gap: 10px; padding-block: 21px; color: var(--gold); font: italic 15px var(--serif); }
 .footer svg { width: 9px; height: 9px; }
 
-.quest-actions { justify-content: flex-end; min-height: 57px; }
-.board + .calendar-board { margin-top: 24px; }
-.calendar-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 24px; }
-.calendar-count { color: var(--muted); font-size: 13px; }
-.calendar-count strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+.calendar-display {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  padding: 68px clamp(28px, 7.6vw, 110px);
+  background: radial-gradient(ellipse at center, transparent 35%, #171a13a8 100%), url('/calendar/striped-paper.webp') center / cover,
+    repeating-linear-gradient(90deg, #3f4728 0 2vw, #818b58 2vw 4vw);
+}
+.calendar-title { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.calendar-card {
+  position: relative;
+  width: min(100%, 1180px);
+  padding: clamp(53px, 7vw, 100px) clamp(21px, 3vw, 42px) clamp(29px, 4.5vw, 56px);
+  border: 1px solid #c8aa7a;
+  border-radius: 2px;
+  background: repeating-linear-gradient(113deg, #a8794c08 0 1px, transparent 1px 4px), radial-gradient(ellipse at 45% 24%, #fff4dc, #eddbbb 100%);
+  box-shadow: 0 13px 23px #15200dc4, 0 3px 6px #26201159, inset 0 0 28px #c1996233;
+}
+.calendar-bow {
+  position: absolute;
+  z-index: 3;
+  top: clamp(-58px, -4vw, -28px);
+  left: clamp(-52px, -4vw, -18px);
+  width: clamp(92px, 15vw, 205px);
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(2px 4px 4px #331b1380);
+}
+.calendar-wax {
+  position: absolute;
+  top: clamp(8px, 1.5vw, 16px);
+  right: clamp(14px, 2.5vw, 28px);
+  z-index: 2;
+  width: clamp(30px, 4.8vw, 64px);
+  height: auto;
+  filter: drop-shadow(1px 3px 2px #55251d76);
+  pointer-events: none;
+}
+.calendar-tools { position: absolute; right: clamp(18px, 4vw, 55px); bottom: 18px; display: flex; gap: 8px; }
+.calendar-tools .help-button { background: #25291dba; }
 .advent-calendar {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
-  gap: 12px;
-  margin: 23px 0 0;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: clamp(5px, 1vw, 12px);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 .advent-door {
   position: relative;
   display: block;
-  border: 1px solid #a78f5f;
-  border-radius: 9px;
-  background: #ccb888;
-  color: #f9e9c6;
+  min-height: clamp(96px, 17vw, 212px);
+  border-radius: 2px;
   text-decoration: none;
-  box-shadow: 0 3px 0 #c8ad77;
-  perspective: 440px;
+  perspective: 580px;
+  perspective-origin: center top;
+}
+.advent-door:is(:hover, :focus-visible, [data-opening='true']) { z-index: 1; }
+.door-interior, .door-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  mask-image: radial-gradient(circle at 50% 100%, transparent 7px, #000 7.8px);
+}
+.door-interior {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  color: #f2e2ba;
+  background: linear-gradient(158deg, #242b19, #454c2b 75%);
+  box-shadow: inset 0 5px 13px #100e0bc5;
 }
 .door-face {
-  position: relative;
   display: grid;
-  grid-template-rows: 18px auto 12px;
-  gap: 4px;
-  justify-items: center;
-  align-items: center;
-  min-height: 116px;
-  padding: 12px 6px;
-  border-radius: 8px;
-  background: radial-gradient(ellipse at 50% 22%, #fff1bd19, transparent 69%), #294736;
-  transform-origin: left center;
-  transition: transform .22s ease;
+  place-items: center;
+  color: #822333;
+  background: repeating-linear-gradient(113deg, #a8794c09 0 1px, transparent 1px 4px), linear-gradient(143deg, #fff1d8, #f1dfbd);
+  border: 1px dashed #ab635f;
+  transform-origin: center top;
+  transition: transform 220ms ease, background-color 220ms ease;
 }
-.door-face::before { content: ''; position: absolute; inset: 5px; border: 1px solid #eed6a05e; border-radius: 5px; pointer-events: none; }
-.door-face::after { content: ''; position: absolute; top: 50%; right: 10px; width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: .68; }
-.door-ready { border-color: #92522e; box-shadow: 0 3px 0 #a67745; }
-.door-ready .door-face { background-color: #8a2d3e; }
-.door-locked .door-face { color: #f3e7c9; background-color: #3a4e40; }
-.door-opened .door-face { color: #284634; background: #f0dfb8; }
-.door-opened .door-face::before { border-color: #a78f5f80; }
-.door-opened .door-face::after { content: none; }
-.advent-door:not(.door-opened):is(:hover, :focus-visible) .door-face { transform: rotateY(-13deg); }
-.door-opened:hover { background: #b59a63; }
-.door-opened:hover .door-face { background: #f8eac8; }
-.door-face svg { width: 16px; height: 16px; }
-.door-locked svg { width: 11px; height: 11px; fill: currentColor; stroke: none; }
-.door-value { font: 500 40px/1 var(--serif); }
-.door-day, .door-status { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.door-face::after { content: ''; position: absolute; width: 16px; height: 16px; bottom: -9px; left: calc(50% - 8px); border: 1px solid #b77d6f; border-radius: 50%; pointer-events: none; }
+.door-ready .door-face { border-color: #8e3540; background: linear-gradient(143deg, #fff4dc, #efdab1); }
+.advent-door:not(.door-opened, [data-opening='true']):is(:hover, :focus-visible) .door-face { transform: rotateX(42deg); box-shadow: 0 6px 14px #24140e80; }
+.door-opened .door-face { transform: rotateX(103deg); background: linear-gradient(#dbc59d, #f7e8cb); }
+.door-opened:not([data-opening='true']):is(:hover, :focus-visible) .door-face { transform: rotateX(110deg); }
+.door-opened .door-value, .advent-door[data-opening='true'] .door-star { visibility: hidden; }
+.advent-door[data-opening='true'] .door-face {
+  transform: rotateX(139deg);
+  transition: transform var(--door-open-time, 440ms) cubic-bezier(.22, .66, .24, 1);
+}
+.door-value { font: italic 500 clamp(29px, 6.1vw, 88px)/1 var(--serif); }
+.door-day { font: italic 500 clamp(13px, 2.2vw, 30px)/1 var(--serif); }
+.door-star { width: clamp(19px, 4vw, 52px); aspect-ratio: 1; background: linear-gradient(122deg, #ffe1a1, #ac793a); clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 93%, 50% 71%, 21% 93%, 32% 57%, 2% 35%, 39% 35%); }
 .minigame-main { padding-block: 56px; }
 .minigame-board { width: min(100%, 640px); margin-inline: auto; min-height: 310px; display: grid; align-content: center; justify-items: center; gap: 22px; text-align: center; }
 .minigame-board h1 { font-size: clamp(30px, 5vw, 48px); letter-spacing: -.04em; }
@@ -548,6 +590,8 @@ body:has(.gift-entry) { overflow: hidden; }
   .board { padding: 19px 17px 16px; }
   .board-top { flex-wrap: wrap; gap: 10px; }
   .board-body { margin-top: 18px; }
+  .advent-calendar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .door-value { font-size: clamp(29px, 9vw, 58px); }
 }
 
 @media (max-width: 385px) {
@@ -561,5 +605,6 @@ body:has(.gift-entry) { overflow: hidden; }
   .gift-entry[data-phase] :is(.gift-letter-stage, .gift-letter-turntable, .gift-envelope-face-back, .gift-envelope-flap, .gift-letter) { animation: none; }
   .tile, .door-face { transition: none; }
   .kims-carpet { transition: none; }
-  .advent-door:not(.door-opened):is(:hover, :focus-visible) .door-face { transform: none; }
+  .advent-door:not(.door-opened):is(:hover, :focus-visible, [data-opening='true']) .door-face { transform: none; }
+  .door-opened:is(:hover, :focus-visible) .door-face { transform: rotateX(103deg); }
 }

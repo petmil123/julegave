@@ -25,7 +25,7 @@ export function Minigame({ game }) {
       <>
         <p className="tile bank-tile reward-tile" role="status" aria-label={`You earned ${letter}`}>{letter}</p>
         <Link className="primary-button" href={finalGame ? '/' : `/minigames/${game + 1}`}>
-          {finalGame ? 'Solve the word' : 'Next minigame'} <Icon name="arrow" />
+          {finalGame ? 'Back to calendar' : 'Next minigame'} <Icon name="arrow" />
         </Link>
       </>
     );
