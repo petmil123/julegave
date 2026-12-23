@@ -14,6 +14,7 @@ export function KimsGame({ onSolve }) {
   const [treeLoaded, setTreeLoaded] = useState(false);
   const [revealedTreeLoaded, setRevealedTreeLoaded] = useState(false);
   const [ukuleleLoaded, setUkuleleLoaded] = useState(false);
+  const [curtainLoaded, setCurtainLoaded] = useState(false);
   const [answer, setAnswer] = useState('');
   const [incorrect, setIncorrect] = useState(false);
   const carpetDown = phase === 'ready' || phase === 'covered';
@@ -55,7 +56,7 @@ export function KimsGame({ onSolve }) {
         {phase === 'ready' && (
           <>
             <p>Du får {STUDY_SECONDS} sekunder til å studere juletreet. Så dekker teppet til treet, og én gjenstand forsvinner.</p>
-            <button type="button" className="primary-button" disabled={!treeLoaded || !revealedTreeLoaded || !ukuleleLoaded} onClick={() => setPhase('study')}>
+            <button type="button" className="primary-button" disabled={!treeLoaded || !revealedTreeLoaded || !ukuleleLoaded || !curtainLoaded} onClick={() => setPhase('study')}>
               Start leken <Icon name="arrow" />
             </button>
           </>
@@ -86,7 +87,9 @@ export function KimsGame({ onSolve }) {
         <div className="kims-ukulele" hidden={!showUkulele}>
           <Image src="/kims-lek/ukulele.webp" alt="En ukulele" fill sizes="150px" onLoad={() => setUkuleleLoaded(true)} unoptimized />
         </div>
-        <div className={`kims-carpet${carpetDown ? ' kims-carpet-down' : ''}`} aria-hidden="true" />
+        <div className={`kims-carpet${carpetDown ? ' kims-carpet-down' : ''}`} aria-hidden="true">
+          <Image src="/kims-lek/curtain.webp" alt="" fill sizes="(max-width: 700px) 90vw, 620px" onLoad={() => setCurtainLoaded(true)} unoptimized />
+        </div>
       </div>
     </div>
   );
