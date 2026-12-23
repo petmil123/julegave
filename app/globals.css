@@ -300,12 +300,14 @@ body:has(.gift-entry) { overflow: hidden; }
 }
 .calendar-title { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .calendar-card {
+  --calendar-card-paper: repeating-linear-gradient(113deg, #a8794c08 0 1px, transparent 1px 4px),
+    radial-gradient(ellipse at 45% 24%, #fff4dc, #eddbbb 100%);
   position: relative;
   width: min(100%, 1180px);
   padding: clamp(53px, 7vw, 100px) clamp(21px, 3vw, 42px) clamp(29px, 4.5vw, 56px);
   border: 1px solid #c8aa7a;
   border-radius: 2px;
-  background: repeating-linear-gradient(113deg, #a8794c08 0 1px, transparent 1px 4px), radial-gradient(ellipse at 45% 24%, #fff4dc, #eddbbb 100%);
+  background: var(--calendar-card-paper);
   box-shadow: 0 13px 23px #15200dc4, 0 3px 6px #26201159, inset 0 0 28px #c1996233;
 }
 .calendar-bow {
@@ -373,22 +375,23 @@ body:has(.gift-entry) { overflow: hidden; }
   transform-style: preserve-3d;
   transition: transform 220ms ease;
 }
-.door-face, .door-back { backface-visibility: hidden; }
+.door-face, .door-back {
+  backface-visibility: hidden;
+  background: var(--calendar-card-paper);
+}
 .door-face {
   display: grid;
   place-items: center;
   color: #822333;
-  background: repeating-linear-gradient(113deg, #a8794c09 0 1px, transparent 1px 4px), linear-gradient(143deg, #fff1d8, #f1dfbd);
   border: 1px dashed #ab635f;
   transform: rotateX(0deg);
 }
 .door-back {
-  background: linear-gradient(#dbc59d, #f7e8cb);
   mask-image: radial-gradient(circle at 50% 0, transparent 7px, #000 7.8px);
   transform: rotateX(180deg);
 }
 .door-face::after { content: ''; position: absolute; width: 16px; height: 16px; bottom: -9px; left: calc(50% - 8px); border: 1px solid #b77d6f; border-radius: 50%; pointer-events: none; }
-.door-ready .door-face { border-color: #8e3540; background: linear-gradient(143deg, #fff4dc, #efdab1); }
+.door-ready .door-face { border-color: #8e3540; }
 .advent-door:not(.door-opened, .door-locked, [data-opening='true']):is(:hover, :focus-visible) .door-flap { transform: rotateX(42deg); }
 .advent-door:not(.door-opened, .door-locked, [data-opening='true']):is(:hover, :focus-visible) .door-face { box-shadow: 0 6px 14px #24140e80; }
 .door-opened .door-flap { transform: rotateX(103deg); }
