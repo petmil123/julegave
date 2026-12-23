@@ -10,8 +10,8 @@ const PHASES = {
   turning: { next: 'letter-opening', duration: 560 },
   'letter-opening': { next: 'letter', duration: 820 },
   folding: { next: 'untying', duration: 380 },
-  untying: { next: 'untied', duration: 1050 },
-  untied: { next: 'opening', duration: 430 },
+  untying: { next: 'untied', duration: 1330 },
+  untied: { next: 'opening', duration: 360 },
   opening: { next: 'open', duration: 980 },
 };
 const LETTER_PHASES = new Set(['pulling', 'turning', 'letter-opening', 'letter', 'folding']);

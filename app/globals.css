@@ -79,6 +79,7 @@ body:has(.gift-entry) { overflow: hidden; }
 .gift-entry[data-phase='opening'] .gift-panel-left { transform: translateX(-8%) rotateY(-94deg); }
 .gift-entry[data-phase='opening'] .gift-panel-right { transform: translateX(8%) rotateY(94deg); }
 
+
 .gift-envelope-layer {
   position: absolute;
   top: 50%;

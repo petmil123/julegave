@@ -91,6 +91,10 @@ function fold(t) {
   return t * t * (3 - 2 * t);
 }
 
+function easeBetween(value, start, end) {
+  return fold(THREE.MathUtils.clamp((value - start) / (end - start), 0, 1));
+}
+
 function blend(from, to, amount) {
   return from.map((point, index) => point.map((axis, axisIndex) => THREE.MathUtils.lerp(axis, to[index][axisIndex], amount)));
 }
@@ -124,6 +128,8 @@ export function createGiftScene(canvas) {
     sheenColor: new THREE.Color('#9a243c'), sheenRoughness: .72, side: THREE.DoubleSide });
   const ribbon = new THREE.Group();
   scene.add(ribbon);
+  const vertical = makeStrip(velvet);
+  ribbon.add(vertical);
   const envelope = makeEnvelope();
   scene.add(envelope);
   const knot = new THREE.Mesh(new RoundedBoxGeometry(.68, .68, .53, 4, .15), velvet);
@@ -141,7 +147,7 @@ export function createGiftScene(canvas) {
     panel.receiveShadow = true;
     pivot.add(panel);
     scene.add(pivot);
-    const strips = Array.from({ length: 4 }, () => makeStrip(velvet));
+    const strips = Array.from({ length: 3 }, () => makeStrip(velvet));
     ribbon.add(...strips);
     return { sign, pivot, panel, strips };
   });
@@ -151,28 +157,58 @@ export function createGiftScene(canvas) {
   let ribbonProgress = 0;
   let paperProgress = 0;
   let previousRibbon = -1;
-
   function shapeRibbon(progress) {
     const half = width / 2;
     const bow = Math.min(1, width / 11);
-    const loosen = fold(Math.min(1, progress * 1.45));
-
-    for (const { sign, strips: [horizontal, vertical, loop, tail] } of leaves) {
-      const mirror = (points) => points.map(([x, y, z]) => [x * sign, y, z]);
-      drawStrip(horizontal, mirror(blend([[0, .25, .11], [half * .28, .25, .11], [half * .69, .25, .11], [half + 1, .25, .11]],
-        [[.22, .35, .3], [half * .28, -.23, .8], [half * .69, .64, 1.05], [half + 1, .22, .9]], loosen)), () => .69, (t) => Math.sin(t * Math.PI * 2) * loosen * .45);
-      drawStrip(vertical, mirror(blend([[.01, HEIGHT / 2 + 1, .14], [.01, 1.75, .14], [.01, -.9, .13], [.01, -HEIGHT / 2 - 1, .13]],
-        [[.04, HEIGHT / 2 + 1, .15], [.13, 1.6, .39], [1 * bow, -.96, .75], [3.4 * bow, -3.95, 1.12]], loosen)), () => .51, (t) => sign * t * loosen * .75);
-      drawStrip(loop, mirror(blend([[.09, .3, .66], [1.2 * bow, .99, .79], [2.85 * bow, 1.44, .52], [2.93 * bow, .56, .77], [1.55 * bow, .2, .84], [.13, .28, .56]],
-        [[.17, .31, .62], [1.18 * bow, .63, .89], [2.4 * bow, .76, 1.11], [3.25 * bow, .47, 1.14], [4.05 * bow, .39, 1.17], [4.75 * bow, .57, 1.32]], loosen)),
-      (t) => THREE.MathUtils.lerp(.17 + .93 * Math.sin(t * Math.PI), .52, loosen), (t) => sign * (.5 * Math.sin(t * Math.PI * 2) + .35 * t * loosen));
-      drawStrip(tail, mirror(blend([[.1, .25, .58], [.73 * bow, -.31, .69], [1.43 * bow, -1.51, .44], [2.65 * bow, -2.88, .36], [3.67 * bow, -3.4, .45]],
-        [[.21, .2, .56], [.87 * bow, -.51, .94], [1.74 * bow, -1.22, 1.02], [2.8 * bow, -2.42, 1.18], [3.89 * bow, -3.46, 1.41]], loosen)),
-      (t) => (.33 + .52 * Math.sin(t * Math.PI)) * Math.min(1, (1 - t) * 12 + .08), (t) => sign * (t * .7 - .3 - loosen * .44));
+    const drawUp = easeBetween(progress, .32, .94);
+    vertical.visible = drawUp < 1;
+    if (vertical.visible) {
+      const lift = drawUp * 9.9;
+      drawStrip(vertical, [
+        [0, 5.1 + lift, .12], [0, 2 + lift, .12], [drawUp * .19, -.7 + lift, .14],
+        [drawUp * .66, -4.9 + lift, .15 + drawUp * .37],
+      ],
+      () => .54, (t) => -.37 * t * drawUp);
     }
-    knot.scale.setScalar(Math.max(.001, 1 - loosen));
-    knot.rotation.z = -.08 + loosen * .9;
-    knot.visible = loosen < .995;
+
+    for (const { sign, strips: [horizontal, loop, tail] } of leaves) {
+      const mirror = (points) => points.map(([x, y, z]) => [x * sign, y, z]);
+      const release = easeBetween(progress, sign > 0 ? .2 : .33, sign > 0 ? .76 : .88);
+      const settling = Math.max(0, (progress - .66) / .34);
+      const flutter = Math.sin(settling * Math.PI * 2.5) * (1 - settling) ** 2 * release;
+      const looseBand = [
+        [half * (sign > 0 ? .23 : .19) + flutter * .32, (sign > 0 ? -3.05 : -2.51) + flutter * .43, .32],
+        [half * .27, -2.03 + flutter * .23, .53],
+        [half * .39, -1.18, .66],
+        [half * .57, -.48, .39],
+        [half * .81, -.22, .18],
+        [half + 1, .25, .11],
+      ];
+      const flatBand = [0, .21, .41, .63, .82, 1].map((step) => [step * (half + 1), .25, .11]);
+      drawStrip(horizontal, mirror(blend(flatBand, looseBand, release)), () => .69,
+        (t) => sign * release * (1 - t) * (.6 * Math.cos(t * Math.PI) + .24 * flutter));
+
+      const remainingBow = 1 - easeBetween(progress, sign > 0 ? .44 : .54, sign > 0 ? .72 : .84);
+      loop.visible = remainingBow > .001;
+      tail.visible = loop.visible;
+      if (loop.visible) {
+        const cinch = easeBetween(progress, .02, sign > 0 ? .32 : .47);
+        const loopPoints = [[.09, .3, .66], [1.2 * bow, .99, .79], [2.85 * bow, 1.44, .52],
+          [2.93 * bow, .56, .77], [1.55 * bow, .2, .84], [.13, .28, .56]]
+          .map(([x, y, z]) => [x * (1 - cinch * .74), .26 + (y - .26) * (1 - cinch * .76), z + cinch * .12]);
+        drawStrip(loop, mirror(loopPoints), (t) => remainingBow * (.17 + .93 * Math.sin(t * Math.PI)),
+          (t) => sign * .5 * Math.sin(t * Math.PI * 2));
+        const tiedTail = [[.1, .25, .58], [.73 * bow, -.31, .69], [1.43 * bow, -1.51, .44], [2.65 * bow, -2.88, .36], [3.67 * bow, -3.4, .45]];
+        drawStrip(tail, mirror(blend(tiedTail, looseBand.slice(0, 5).reverse(), release)),
+          (t) => remainingBow * (.33 + .52 * Math.sin(t * Math.PI)) * Math.min(1, (1 - t) * 12 + .08),
+          (t) => sign * (t * .7 - .3));
+      }
+    }
+    const releaseKnot = easeBetween(progress, .28, .59);
+    knot.scale.setScalar(Math.max(.001, 1 - releaseKnot));
+    knot.position.x = releaseKnot * .31;
+    knot.rotation.z = -.08 - releaseKnot * .68;
+    knot.visible = releaseKnot < .995;
   }
 
   function render() {
@@ -181,11 +217,10 @@ export function createGiftScene(canvas) {
       previousRibbon = ribbonProgress;
     }
     const p = fold(paperProgress);
-    const loosened = fold(ribbonProgress);
-    ribbon.position.z = loosened * 2.1 + p * 2.4;
-    ribbon.position.y = -loosened * .8 - p * 9;
-    ribbon.rotation.z = loosened * -.12 - p * .18;
-    ribbon.visible = paperProgress < .78;
+    const fall = paperProgress ** 1.55;
+    ribbon.position.z = fall * .7;
+    ribbon.position.y = -fall * 10;
+    ribbon.rotation.z = -fall * .12;
     for (const { sign, pivot } of leaves) {
       pivot.rotation.y = sign * p * 1.59;
       pivot.position.x = sign * (width / 2 + p * .8);
