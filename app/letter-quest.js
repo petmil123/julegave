@@ -16,7 +16,7 @@ export function LetterQuest() {
       <section className="board calendar-board" aria-labelledby="collect-title">
         <div className="calendar-heading">
           <div className="board-heading">
-            <h2 id="collect-title">Advent calendar</h2>
+            <h2 id="collect-title">Collect your letters</h2>
             <p>Open the doors in order and play each minigame to reveal a letter.</p>
           </div>
           <p className="calendar-count"><strong>{collected} / {REWARD_LETTERS.length}</strong> letters collected</p>
