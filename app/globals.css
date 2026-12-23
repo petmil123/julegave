@@ -203,6 +203,8 @@ h1 em { display: block; color: var(--gold); font-size: .82em; margin-top: 6px; }
 .minigame-board { width: min(100%, 640px); margin-inline: auto; min-height: 310px; display: grid; align-content: center; justify-items: center; gap: 22px; text-align: center; }
 .minigame-board h1 { font-size: clamp(30px, 5vw, 48px); letter-spacing: -.04em; }
 .reward-tile { width: 63px; }
+.physical-task { display: grid; justify-items: center; gap: 20px; }
+.physical-task p { max-width: 49ch; line-height: 1.6; }
 .minigame-board:has(.letter-logic) { width: min(100%, 720px); }
 .letter-logic, .picture-rebus, .music-scramble { width: 100%; text-align: left; }
 .letter-logic h2, .picture-rebus h2, .music-scramble h2 { font: 500 27px/1.2 var(--serif); }

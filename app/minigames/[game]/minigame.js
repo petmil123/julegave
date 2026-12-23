@@ -42,6 +42,12 @@ export function Minigame({ game }) {
   if (letter === 'I') return <MusicScramble onSolve={completeGame} />;
   if (letter === 'L') return <CountryGuess onSolve={completeGame} />;
   if (letter === 'C') return <LetterLogic solution={letter} onSolve={completeGame} />;
+  if (letter === 'G') return (
+    <div className="physical-task" lang="nb">
+      <p>Si et ord. Spillmesteren forteller om ordet er godkjent eller ikke. Når alle får godkjent på en runde er spillet fullført. Det er ikke lov å snakke om hva regelen er.</p>
+      <button className="primary-button" type="button" onClick={completeGame}>Fullfør oppgaven <Icon name="gift" /></button>
+    </div>
+  );
   if (letter === 'R') return <PictureRebus onSolve={completeGame} />;
 
   return <button className="primary-button" type="button" onClick={completeGame}><Icon name="gift" /> Reveal letter</button>;
