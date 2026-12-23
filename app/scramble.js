@@ -34,7 +34,7 @@ export function HelpDialog() {
           <li>Complete the seven minigames to collect your letters.</li>
           <li>Tap, drag, or type the letters to fill the seven spaces.</li>
           <li>Tap a placed letter or press Backspace to take a letter back. You can also drag a letter to a different space.</li>
-          <li>Choose <strong>Check word</strong> or press Enter to see if you solved it.</li>
+          <li>The gift opens when you spell the right word. Choose <strong>Check word</strong> or press Enter for feedback on a complete guess.</li>
         </ol>
         <form method="dialog"><button className="primary-button">Let’s play <Icon name="arrow" /></button></form>
       </dialog>
@@ -60,7 +60,7 @@ export function Scramble({ initiallySolved = false, onRestartMinigames, onSolve 
     if (from >= 0) updated[from] = slots[target];
     updated[target] = letter;
     setSlots(updated);
-    setResult('');
+    evaluateWord(updated);
   }
 
   function remove(index) {
@@ -93,8 +93,12 @@ export function Scramble({ initiallySolved = false, onRestartMinigames, onSolve 
 
   function checkWord() {
     if (count !== slots.length || won) return;
-    const correct = slots.join('') === ANSWER;
-    setResult(correct ? 'correct' : 'incorrect');
+    evaluateWord(slots, 'incorrect');
+  }
+
+  function evaluateWord(letters, incorrectResult = '') {
+    const correct = letters.join('') === ANSWER;
+    setResult(correct ? 'correct' : incorrectResult);
     if (correct) onSolve?.();
   }
 
