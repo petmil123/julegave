@@ -6,6 +6,7 @@ import { Icon } from '../../scramble';
 import { REWARD_LETTERS } from '../letters';
 import { awardLetter, useEarnedCount } from '../progress';
 import { LetterLogic } from './letter-logic';
+import { KimsGame } from './kims-game';
 import { MusicScramble } from './music-scramble';
 import { PictureRebus } from './picture-rebus';
 import { WordGuess } from './word-guess';
@@ -50,6 +51,7 @@ export function Minigame({ game }) {
     </div>
   );
   if (letter === 'N') return <WordGuess onSolve={completeGame} />;
+  if (letter === 'U') return <KimsGame onSolve={completeGame} />;
   if (letter === 'R') return <PictureRebus onSolve={completeGame} />;
 
   return <button className="primary-button" type="button" onClick={completeGame}><Icon name="gift" /> Reveal letter</button>;
