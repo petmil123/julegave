@@ -42,10 +42,10 @@ export function HelpDialog() {
   );
 }
 
-export function Scramble({ onRestartMinigames, onSolve }) {
+export function Scramble({ initiallySolved = false, onRestartMinigames, onSolve }) {
   const [bank, setBank] = useState(REWARD_LETTERS);
-  const [slots, setSlots] = useState(EMPTY_SLOTS);
-  const [result, setResult] = useState('');
+  const [slots, setSlots] = useState(() => initiallySolved ? ANSWER.split('') : EMPTY_SLOTS);
+  const [result, setResult] = useState(initiallySolved ? 'correct' : '');
   const [hint, setHint] = useState(false);
   const [dropTarget, setDropTarget] = useState(null);
   const count = slots.filter(Boolean).length;
