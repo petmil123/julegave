@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { CalendarTrim } from './calendar-trim';
 import { REWARD_LETTERS } from './minigames/letters';
-import { restartMinigames, useEarnedCount, useScrambleSolved } from './minigames/progress';
+import { restartMinigames, useCompletedGames, useScrambleSolved } from './minigames/progress';
 import { HelpDialog, Icon } from './scramble';
 
 const DOOR_OPEN_TIME = 440;
@@ -14,11 +14,11 @@ const DOORS = [...REWARD_LETTERS, null];
 
 export function LetterQuest() {
   const router = useRouter();
-  const earned = useEarnedCount();
+  const completed = useCompletedGames();
   const solved = useScrambleSolved();
   const [opening, setOpening] = useState(null);
   const navigation = useRef(null);
-  const collected = earned ?? 0;
+  const collected = completed?.length ?? 0;
 
   useEffect(() => () => clearTimeout(navigation.current), []);
 
@@ -48,24 +48,29 @@ export function LetterQuest() {
             const game = index + 1;
             const final = game === FINAL_DOOR;
             const href = final ? '/final' : `/minigames/${game}`;
-            const opened = final ? solved && collected === REWARD_LETTERS.length : game <= collected;
-            const ready = game === collected + 1;
-            const state = opened ? (final ? 'complete' : `letter ${letter} collected`) : ready ? 'ready to open' : 'locked';
+            const locked = final && collected !== REWARD_LETTERS.length;
+            const opened = final ? !locked && solved : completed?.includes(game);
+            const state = opened ? (final ? 'complete' : `letter ${letter} collected`) : locked ? 'locked' : 'ready to open';
+            const Door = locked ? 'span' : Link;
+            const doorProps = locked ? { role: 'link', 'aria-disabled': true } : { href, onClick: (event) => openDoor(event, game, href) };
 
             return (
               <li key={game}>
-                <Link href={href} className={`advent-door ${opened ? 'door-opened' : ready ? 'door-ready' : 'door-locked'}`}
-                  aria-label={`${final ? 'Final scramble' : `Minigame ${game}`}, ${state}`} data-opening={opening === game} onClick={(event) => openDoor(event, game, href)}>
+                <Door {...doorProps} className={`advent-door ${opened ? 'door-opened' : locked ? 'door-locked' : 'door-ready'}`}
+                  aria-label={`${final ? 'Final scramble' : `Minigame ${game}`}, ${state}`} data-opening={opening === game}>
                   <span className="door-interior" aria-hidden="true">
                     {opened && <><span className="door-day">{game}</span><span className="door-star" /></>}
                   </span>
                   <span className="door-flap" aria-hidden="true" onTransitionEnd={(event) => {
                     if (opening === game && event.target === event.currentTarget && event.propertyName === 'transform') goToDoor(href);
                   }}>
-                    <span className="door-face"><span className="door-value">{game}</span></span>
+                    <span className="door-face">
+                      <span className="door-value">{game}</span>
+                      {locked && <span className="door-lock"><Icon name="lock" /></span>}
+                    </span>
                     <span className="door-back" />
                   </span>
-                </Link>
+                </Door>
               </li>
             );
           })}

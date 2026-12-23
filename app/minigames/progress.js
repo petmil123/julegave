@@ -1,15 +1,26 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 import { REWARD_LETTERS } from './letters';
 
-const STORAGE_KEY = 'julegave.letters-earned';
+const LEGACY_KEY = 'julegave.letters-earned';
 const SOLVED_KEY = 'julegave.scramble-solved';
 const PROGRESS_EVENT = 'julegave:progress';
+const GAME_NUMBERS = REWARD_LETTERS.map((_, index) => index + 1);
 
-function readProgress() {
-  const count = Number(window.localStorage.getItem(STORAGE_KEY));
-  return Number.isInteger(count) && count >= 0 && count <= REWARD_LETTERS.length ? count : 0;
+function completionKey(game) {
+  return `julegave.game-completed.${game}`;
+}
+
+function readCompletedGames() {
+  // The old counter represented the completed prefix of the calendar.
+  const count = Number(window.localStorage.getItem(LEGACY_KEY));
+  const legacyCount = Number.isInteger(count) && count > 0 && count <= GAME_NUMBERS.length ? count : 0;
+  return GAME_NUMBERS.filter((game) => game <= legacyCount || window.localStorage.getItem(completionKey(game)) === 'true');
+}
+
+function readSnapshot() {
+  return readCompletedGames().join(',');
 }
 
 function subscribe(listener) {
@@ -21,8 +32,9 @@ function subscribe(listener) {
   };
 }
 
-export function useEarnedCount() {
-  return useSyncExternalStore(subscribe, readProgress, () => null);
+export function useCompletedGames() {
+  const snapshot = useSyncExternalStore(subscribe, readSnapshot, () => null);
+  return useMemo(() => snapshot === null ? null : snapshot.split(',').filter(Boolean).map(Number), [snapshot]);
 }
 
 function readSolved() {
@@ -34,19 +46,20 @@ export function useScrambleSolved() {
 }
 
 export function markScrambleSolved() {
-  if (readProgress() !== REWARD_LETTERS.length || readSolved()) return;
+  if (readCompletedGames().length !== GAME_NUMBERS.length || readSolved()) return;
   window.localStorage.setItem(SOLVED_KEY, 'true');
   window.dispatchEvent(new Event(PROGRESS_EVENT));
 }
 
 export function awardLetter(game) {
-  if (game !== readProgress() + 1 || game > REWARD_LETTERS.length) return;
-  window.localStorage.setItem(STORAGE_KEY, String(game));
+  if (!GAME_NUMBERS.includes(game) || readCompletedGames().includes(game)) return;
+  window.localStorage.setItem(completionKey(game), 'true');
   window.dispatchEvent(new Event(PROGRESS_EVENT));
 }
 
 export function restartMinigames() {
-  window.localStorage.removeItem(STORAGE_KEY);
+  window.localStorage.removeItem(LEGACY_KEY);
+  GAME_NUMBERS.forEach((game) => window.localStorage.removeItem(completionKey(game)));
   window.localStorage.removeItem(SOLVED_KEY);
   window.dispatchEvent(new Event(PROGRESS_EVENT));
 }

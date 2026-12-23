@@ -347,7 +347,8 @@ body:has(.gift-entry) { overflow: hidden; }
   perspective: 580px;
   perspective-origin: center top;
 }
-.advent-door:is(:hover, :focus-visible, [data-opening='true']) { z-index: 1; }
+.advent-door:not(.door-locked):is(:hover, :focus-visible, [data-opening='true']) { z-index: 1; }
+.door-locked { cursor: not-allowed; }
 .advent-calendar > li:is(:first-child, :last-child) .advent-door:is(.door-opened, [data-opening='true']) { z-index: 4; }
 .door-interior, .door-flap, .door-face, .door-back {
   position: absolute;
@@ -388,8 +389,8 @@ body:has(.gift-entry) { overflow: hidden; }
 }
 .door-face::after { content: ''; position: absolute; width: 16px; height: 16px; bottom: -9px; left: calc(50% - 8px); border: 1px solid #b77d6f; border-radius: 50%; pointer-events: none; }
 .door-ready .door-face { border-color: #8e3540; background: linear-gradient(143deg, #fff4dc, #efdab1); }
-.advent-door:not(.door-opened, [data-opening='true']):is(:hover, :focus-visible) .door-flap { transform: rotateX(42deg); }
-.advent-door:not(.door-opened, [data-opening='true']):is(:hover, :focus-visible) .door-face { box-shadow: 0 6px 14px #24140e80; }
+.advent-door:not(.door-opened, .door-locked, [data-opening='true']):is(:hover, :focus-visible) .door-flap { transform: rotateX(42deg); }
+.advent-door:not(.door-opened, .door-locked, [data-opening='true']):is(:hover, :focus-visible) .door-face { box-shadow: 0 6px 14px #24140e80; }
 .door-opened .door-flap { transform: rotateX(103deg); }
 .door-opened:not([data-opening='true']):is(:hover, :focus-visible) .door-flap { transform: rotateX(110deg); }
 .advent-door[data-opening='true'] .door-star { visibility: hidden; }
@@ -398,6 +399,8 @@ body:has(.gift-entry) { overflow: hidden; }
   transition: transform var(--door-open-time, 440ms) cubic-bezier(.22, .66, .24, 1);
 }
 .door-value { font: italic 500 clamp(29px, 6.1vw, 88px)/1 var(--serif); }
+.door-lock { position: absolute; bottom: 11%; display: grid; place-items: center; }
+.door-lock svg { width: clamp(16px, 2vw, 26px); height: auto; }
 .door-day { font: italic 500 clamp(13px, 2.2vw, 30px)/1 var(--serif); }
 .door-star { width: clamp(19px, 4vw, 52px); aspect-ratio: 1; background: linear-gradient(122deg, #ffe1a1, #ac793a); clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 93%, 50% 71%, 21% 93%, 32% 57%, 2% 35%, 39% 35%); }
 .minigame-main { padding-block: 56px; }
@@ -582,7 +585,7 @@ body:has(.gift-entry) { overflow: hidden; }
 .letter-logic, .picture-rebus, .music-scramble { width: 100%; text-align: left; }
 .letter-logic h2, .picture-rebus h2, .music-scramble h2 { font: 500 27px/1.2 var(--serif); }
 .logic-instructions { margin-top: 6px; color: var(--muted); font-size: 14px; line-height: 1.5; }
-.logic-clues { margin: clamp(18px, 2.3vw, 33px) 0 clamp(21px, 3.2vw, 43px); padding-left: clamp(23px, 3vw, 42px); color: #484e2b; font: bold clamp(17px, 2.35vw, 30px)/1.29 var(--serif); }
+.logic-clues { margin: clamp(18px, 2.3vw, 33px) 0 clamp(21px, 3.2vw, 43px); padding-left: clamp(23px, 3vw, 42px); color: #484e2b; font: 400 clamp(17px, 2.35vw, 30px)/1.29 var(--serif); }
 .logic-clues li { padding-left: 4px; }
 .logic-clues li::marker { color: #862f3b; font-weight: bold; }
 .logic-letters { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: clamp(5px, .95vw, 12px); }

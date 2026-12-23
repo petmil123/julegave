@@ -1,10 +1,9 @@
 'use client';
 
-import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { Icon } from '../../scramble';
 import { REWARD_LETTERS } from '../letters';
-import { awardLetter, useEarnedCount } from '../progress';
+import { awardLetter, useCompletedGames } from '../progress';
 import { LetterLogic } from './letter-logic';
 import { LetterReward } from './letter-reward';
 import { KimsGame } from './kims-game';
@@ -34,23 +33,14 @@ function MinigameContent({ game, letter }) {
 }
 
 export function Minigame({ game }) {
-  const earned = useEarnedCount();
+  const completed = useCompletedGames();
   const letter = REWARD_LETTERS[game - 1];
-  if (earned === null) return <p role="status">Loading your progress…</p>;
-
-  if (game > earned + 1) {
-    return (
-      <>
-        <p>Complete minigame {earned + 1} first.</p>
-        <Link className="primary-button" href={`/minigames/${earned + 1}`}>Continue <Icon name="arrow" /></Link>
-      </>
-    );
-  }
+  if (completed === null) return <p role="status">Loading your progress…</p>;
 
   return (
     <>
       <MinigameContent game={game} letter={letter} />
-      {game <= earned && <LetterReward letter={letter} />}
+      {completed.includes(game) && <LetterReward letter={letter} />}
     </>
   );
 }

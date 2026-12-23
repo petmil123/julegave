@@ -9,6 +9,7 @@ const EMPTY_SLOTS = REWARD_LETTERS.map(() => null);
 
 const icons = {
   gift: <><path d="M3 9h18v4H3zM5 13v8h14v-8M12 9v12"/><path d="M12 9H8.5A2.5 2.5 0 1 1 11 6.5L12 9Zm0 0h3.5A2.5 2.5 0 1 0 13 6.5L12 9Z"/></>,
+  lock: <><rect x="6" y="10" width="12" height="10" rx="2"/><path d="M9 10V7a3 3 0 0 1 6 0v3m-3 4v2"/></>,
   sparkle: <path d="M12 2c.9 6 4 9.1 10 10-6 .9-9.1 4-10 10C11.1 16 8 12.9 2 12c6-.9 9.1-4 10-10Z"/>,
   help: <><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2-3 4m.1 3h.01"/></>,
   reset: <><path d="M3 12a9 9 0 1 1 2.6 6.4M3 6v6h6"/></>,
