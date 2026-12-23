@@ -2,7 +2,6 @@
 
 import Image from 'next/image';
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
-import { Icon } from './scramble';
 
 const OPENED = 'julegave.envelope-opened';
 const TIED_RIBBON = '/gift-opening/tied-ribbon.webp';
@@ -82,7 +81,7 @@ function GiftArt({ phase }) {
 
 export function GiftOpening({ children }) {
   const [phase, setPhase] = useState('loading');
-  const letterHeading = useRef(null);
+  const unwrapButton = useRef(null);
   const calendar = useRef(null);
   const openedHere = useRef(false);
   const showCalendar = phase === 'opening' || phase === 'open';
@@ -92,7 +91,7 @@ export function GiftOpening({ children }) {
   }, []);
 
   useEffect(() => {
-    if (phase === 'letter') letterHeading.current?.focus();
+    if (phase === 'letter') unwrapButton.current?.focus({ preventScroll: true });
     if (phase === 'open' && openedHere.current) {
       calendar.current?.focus({ preventScroll: true });
       window.sessionStorage.setItem(OPENED, 'true');
@@ -127,17 +126,20 @@ export function GiftOpening({ children }) {
                 <div className="gift-envelope-face gift-envelope-face-front" aria-hidden="true" />
                 <div className="gift-envelope-face gift-envelope-face-back">
                   <div className="gift-envelope-flap" aria-hidden="true" />
-                  <article className="gift-letter" inert={phase !== 'letter'} aria-hidden={phase !== 'letter'}>
-                    <h1 ref={letterHeading} tabIndex={-1}>God jul!</h1>
-                    <p>Julegaven i år er fortsatt hemmelig. Bak båndet venter sju små utfordringer.</p>
-                    <p>Løs dem, samle bokstavene og finn ut hva dere får til jul.</p>
+                  <article className="gift-letter" aria-label="Julebrevet" inert={phase !== 'letter'} aria-hidden={phase !== 'letter'}>
+                    <p id="gift-letter-intro">Julegaven fra Petar og Tuva i år er<br /> foreløpig hemmelig.</p>
+                    <p id="gift-letter-message">Løs dette julemysteriet bestående av<br /> 8 mini games for å avsløre hva gaven er.</p>
                     <p className="gift-letter-signoff">Lykke til!</p>
-                    <button className="gift-letter-button" type="button" disabled={phase !== 'letter'} onClick={unwrap}>Pakk opp gaven <Icon name="arrow" /></button>
+                    <Image className="gift-letter-bow" src="/gift-opening/letter-bow.webp" alt="" width={88} height={74} unoptimized />
                   </article>
                   <div className="gift-letter-pocket" aria-hidden="true" />
                 </div>
               </div>
             </div>
+          )}
+          {phase === 'letter' && (
+            <button ref={unwrapButton} className="gift-unwrap" type="button" aria-label="Pakk opp gaven"
+              aria-describedby="gift-letter-intro gift-letter-message" onClick={unwrap} />
           )}
         </section>
       )}

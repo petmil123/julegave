@@ -23,7 +23,7 @@ function MinigameContent({ game, letter }) {
     <div className="physical-task" lang="nb">
       <h2>Finn regelen</h2>
       <p>Si et ord. Spillmesteren forteller om ordet er godkjent eller ikke. Når alle får godkjent på en runde er spillet fullført. Det er ikke lov å snakke om hva regelen er.</p>
-      <button className="primary-button" type="button" onClick={completeGame}>Fullfør oppgaven <Icon name="gift" /></button>
+      <button className="primary-button" type="button" onClick={completeGame}>Fullfør oppgaven <Icon name="arrow" /></button>
     </div>
   );
   if (letter === 'N') return <WordGuess onSolve={completeGame} />;

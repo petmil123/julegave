@@ -59,10 +59,11 @@ export function LetterQuest() {
                   <span className="door-interior" aria-hidden="true">
                     {opened && <><span className="door-day">{game}</span><span className="door-star" /></>}
                   </span>
-                  <span className="door-face" aria-hidden="true" onTransitionEnd={(event) => {
+                  <span className="door-flap" aria-hidden="true" onTransitionEnd={(event) => {
                     if (opening === game && event.target === event.currentTarget && event.propertyName === 'transform') goToDoor(href);
                   }}>
-                    <span className="door-value">{game}</span>
+                    <span className="door-face"><span className="door-value">{game}</span></span>
+                    <span className="door-back" />
                   </span>
                 </Link>
               </li>

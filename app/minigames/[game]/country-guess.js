@@ -38,7 +38,6 @@ export function CountryGuess({ onSolve }) {
   const [suggestionsOpen, setSuggestionsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const latest = history[0];
-  const solved = latest?.country.id === TARGET.id;
   const query = normalize(input);
   const suggestions = query
     ? COUNTRIES.filter((country) => country.searchNames.some((name) => name.startsWith(query)))
@@ -77,7 +76,7 @@ export function CountryGuess({ onSolve }) {
 
   function checkCountry(event) {
     event.preventDefault();
-    if (solved) return;
+    if (latest?.country.id === TARGET.id) return;
     closeSuggestions();
     const country = COUNTRIES.find((item) => item.searchNames.includes(query));
     if (!country) {
@@ -89,6 +88,7 @@ export function CountryGuess({ onSolve }) {
       direction: correct ? '—' : directionFrom(country.coordinates, TARGET.coordinates) }, ...history]);
     setInput('');
     setError('');
+    if (correct) onSolve();
   }
 
   return (
@@ -97,38 +97,31 @@ export function CountryGuess({ onSolve }) {
       <div className="country-layout">
         <CountryGlobe focus={latest} />
         <div className="country-controls">
-          {solved ? (
-            <div className="country-solved">
-              <p role="status">Riktig! Du fant {TARGET.name}.</p>
-              <button className="primary-button" type="button" onClick={onSolve}>Hent bokstaven <Icon name="gift" /></button>
-            </div>
-          ) : (
-            <form className="minigame-form" onSubmit={checkCountry}>
-              <label className="visually-hidden" htmlFor="country-input">Gjett et land</label>
-              <div className="minigame-form-row">
-                <div className="country-autocomplete">
-                  <input id="country-input" role="combobox" aria-autocomplete="list" aria-expanded={showSuggestions}
-                    aria-controls={showSuggestions ? 'country-options' : undefined}
-                    aria-activedescendant={showSuggestions && activeIndex >= 0 ? `country-option-${suggestions[activeIndex].id}` : undefined}
-                    value={input} placeholder="Skriv inn et land" autoComplete="off" spellCheck={false} aria-invalid={Boolean(error)}
-                    onFocus={() => setSuggestionsOpen(true)} onBlur={closeSuggestions} onKeyDown={navigateSuggestions}
-                    onChange={(event) => { setInput(event.target.value); setError(''); setActiveIndex(-1); setSuggestionsOpen(true); }} />
-                  {showSuggestions && (
-                    <ul className="country-options" id="country-options" role="listbox" aria-label="Landforslag">
-                      {suggestions.map((country, index) => (
-                        <li key={country.id} id={`country-option-${country.id}`} role="option" aria-selected={activeIndex === index}
-                          onMouseDown={(event) => event.preventDefault()} onClick={() => selectCountry(country)}>{country.name}</li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-                <button className="primary-button" type="submit" disabled={!input.trim()}>Gjett <Icon name="arrow" /></button>
+          <form className="minigame-form" onSubmit={checkCountry}>
+            <label className="visually-hidden" htmlFor="country-input">Gjett et land</label>
+            <div className="minigame-form-row">
+              <div className="country-autocomplete">
+                <input id="country-input" role="combobox" aria-autocomplete="list" aria-expanded={showSuggestions}
+                  aria-controls={showSuggestions ? 'country-options' : undefined}
+                  aria-activedescendant={showSuggestions && activeIndex >= 0 ? `country-option-${suggestions[activeIndex].id}` : undefined}
+                  value={input} placeholder="Skriv inn et land" autoComplete="off" spellCheck={false} aria-invalid={Boolean(error)}
+                  onFocus={() => setSuggestionsOpen(true)} onBlur={closeSuggestions} onKeyDown={navigateSuggestions}
+                  onChange={(event) => { setInput(event.target.value); setError(''); setActiveIndex(-1); setSuggestionsOpen(true); }} />
+                {showSuggestions && (
+                  <ul className="country-options" id="country-options" role="listbox" aria-label="Landforslag">
+                    {suggestions.map((country, index) => (
+                      <li key={country.id} id={`country-option-${country.id}`} role="option" aria-selected={activeIndex === index}
+                        onMouseDown={(event) => event.preventDefault()} onClick={() => selectCountry(country)}>{country.name}</li>
+                    ))}
+                  </ul>
+                )}
               </div>
-              <p className={`feedback${error ? ' incorrect' : ''}`} role="status">
-                {error || (latest ? `${latest.country.name}, ${numberFormat.format(latest.distance)} km, ${latest.direction}` : 'Søk blant 198 land.')}
-              </p>
-            </form>
-          )}
+              <button className="primary-button" type="submit" disabled={!input.trim()}>Gjett <Icon name="arrow" /></button>
+            </div>
+            <p className={`feedback${error ? ' incorrect' : ''}`} role="status">
+              {error || (latest ? `${latest.country.name}, ${numberFormat.format(latest.distance)} km, ${latest.direction}` : 'Søk blant 198 land.')}
+            </p>
+          </form>
           {history.length > 0 && (
             <div className="country-history">
               <table>

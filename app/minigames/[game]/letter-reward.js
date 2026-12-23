@@ -28,7 +28,7 @@ export function LetterReward({ letter }) {
         <h2 id="letter-reward-title">Riktig svar!</h2>
         <p id="letter-reward-description">Dere har avslørt en ny bokstav</p>
         <p className="letter-reward-tile" role="status" aria-label={`Bokstav ${letter}`}>{letter}</p>
-        <Link className="primary-button letter-reward-back" href="/" autoFocus><Icon name="arrow" /> Tilbake</Link>
+        <Link className="primary-button letter-reward-back" href="/" autoFocus><Icon name="arrow" /> Neste spill</Link>
       </div>
     </dialog>
   );

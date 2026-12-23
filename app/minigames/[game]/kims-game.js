@@ -80,9 +80,9 @@ export function KimsGame({ onSolve }) {
         )}
       </div>
       <div className="kims-scene" aria-hidden={carpetDown}>
-        <Image className="kims-tree" src="/kims-lek/tree.webp" fill sizes="(max-width: 700px) 90vw, 540px"
+        <Image className={`kims-tree${showUkulele ? '' : ' kims-tree-trimmed'}`} src="/kims-lek/tree-transparent.webp" fill sizes="(max-width: 700px) 90vw, 540px"
           alt="Julepynt, gaver og små gjenstander lagt ut som et juletre" onLoad={() => setTreeLoaded(true)} unoptimized />
-        <Image className="kims-tree kims-tree-revealed" src="/kims-lek/tree-revealed.webp" fill sizes="(max-width: 700px) 90vw, 540px"
+        <Image className="kims-tree kims-tree-revealed" src="/kims-lek/tree-revealed-transparent.webp" fill sizes="(max-width: 700px) 90vw, 540px"
           alt="" style={{ visibility: showUkulele ? 'hidden' : 'visible' }} onLoad={() => setRevealedTreeLoaded(true)} unoptimized />
         <div className="kims-ukulele" hidden={!showUkulele}>
           <Image src="/kims-lek/ukulele.webp" alt="En ukulele" fill sizes="150px" onLoad={() => setUkuleleLoaded(true)} unoptimized />

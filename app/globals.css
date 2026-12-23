@@ -111,9 +111,9 @@ body:has(.gift-entry) { overflow: hidden; }
 .gift-letter-stage {
   position: absolute;
   z-index: 1;
-  top: 55%;
+  top: 62%;
   left: 50%;
-  width: min(510px, calc(100% - 44px));
+  width: min(690px, 84vh, calc(100% - 44px));
   aspect-ratio: 1.66;
   transform: perspective(1000px) translate3d(-50%, -50%, 0);
   transform-style: preserve-3d;
@@ -145,8 +145,8 @@ body:has(.gift-entry) { overflow: hidden; }
 .gift-entry[data-phase='turning'] .gift-envelope-face-back { animation: gift-show-back-face 560ms steps(1, end) both; }
 .gift-envelope-flap {
   position: absolute;
-  inset: -57% 0 auto;
-  height: 58%;
+  inset: -78% 0 auto;
+  height: 79%;
   background: linear-gradient(158deg, var(--envelope-highlight), var(--envelope-red) 75%);
   clip-path: polygon(0 100%, 3% 87%, 43% 7%, 47% 2%, 50% 0, 53% 2%, 57% 7%, 97% 87%, 100% 100%);
   transform-origin: center bottom;
@@ -160,36 +160,33 @@ body:has(.gift-entry) { overflow: hidden; }
   transform: translateZ(17px);
   border-radius: 0 0 5px 5px;
   background: linear-gradient(105deg, var(--envelope-red), var(--envelope-shadow));
-  clip-path: polygon(0 0, 24% 1.5%, 50% 2.7%, 76% 1.5%, 100% 0, 100% 100%, 0 100%);
+  clip-path: polygon(0 0, 24% 30%, 76% 30%, 100% 0, 100% 100%, 0 100%);
   pointer-events: none;
 }
 .gift-letter {
   position: absolute;
-  inset: 6% 3.5% 4%;
+  inset: 6% 7% 4%;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
-  padding: 12px clamp(16px, 3vw, 42px);
-  color: #4f2a25;
+  padding: clamp(16px, 2.8vh, 28px) 6%;
+  color: #6e261d;
   text-align: center;
-  background: repeating-linear-gradient(120deg, #ad7c4509 0 1px, transparent 1px 5px), radial-gradient(ellipse at 48% 15%, #fffae9, #f4e1bc);
-  border: 1px solid #cfa771;
+  background: repeating-linear-gradient(120deg, #9f734709 0 1px, transparent 1px 4px), radial-gradient(ellipse at center top, #fff3dc, #efddba);
+  box-shadow: 0 3px 12px #27060c45, inset 0 0 19px #b88f4b26;
   border-radius: 2px;
   transform: translate3d(0, 0, 10px);
 }
-.gift-entry:is([data-phase='letter-opening'], [data-phase='letter'], [data-phase='folding']) .gift-letter { transform: translate3d(0, -102%, 10px); }
+.gift-entry:is([data-phase='letter-opening'], [data-phase='letter'], [data-phase='folding']) .gift-letter { transform: translate3d(0, -57%, 10px); }
 .gift-entry[data-phase='letter-opening'] .gift-letter { animation: gift-letter-rise 360ms 440ms cubic-bezier(.17, .72, .32, 1) both; }
-.gift-letter::before { content: ''; position: absolute; inset: 7px; border: 1px solid #ab7a4d65; border-radius: 1px; pointer-events: none; }
-.gift-letter h1 { margin-bottom: 10px; color: #742a34; font: italic 500 clamp(23px, 3vw, 31px)/1 var(--serif); letter-spacing: -.018em; }
-.gift-letter h1:focus { outline: none; }
-.gift-letter p { font: 500 clamp(13px, 1.5vw, 15px)/1.42 var(--serif); }
-.gift-letter p + p { margin-top: 6px; }
-.gift-letter p.gift-letter-signoff { margin-top: 8px; color: #742a34; font-style: italic; font-size: 19px; }
-.gift-letter-button { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 7px 10px; color: #fff2d0; border: 1px solid #6c2731; border-radius: 4px; background: #793340; font: bold 12px var(--sans); }
-.gift-letter-button:enabled:hover { background: #5f2430; }
+.gift-letter p { font: 500 clamp(13px, min(2vw, 3vh), 28px)/1.16 var(--serif); }
+.gift-letter p + p { margin-top: clamp(7px, 1.65vh, 17px); }
+.gift-letter p.gift-letter-signoff { margin-top: clamp(8px, 1.9vh, 20px); font: italic 500 clamp(20px, min(3.25vw, 4.9vh), 46px)/1 var(--serif); }
+.gift-letter-bow { width: clamp(33px, 7vh, 72px); height: auto; margin-top: clamp(4px, .8vh, 9px); }
+.gift-unwrap { position: absolute; z-index: 2; inset: 0; padding: 0; border: 0; background: transparent; }
+.gift-unwrap:focus-visible { outline-offset: -6px; }
 @keyframes gift-envelope-draw {
-  from { transform: perspective(1000px) translate3d(-9%, calc(-50% - 25vh), -245px) rotateY(-12deg) rotateZ(13deg) scale(.88); }
+  from { transform: perspective(1000px) translate3d(-9%, calc(-50% - 29vh), -245px) rotateY(-12deg) rotateZ(13deg) scale(.67); }
   to { transform: perspective(1000px) translate3d(-50%, -50%, 0) rotateX(0) rotateY(0) rotateZ(0); }
 }
 @keyframes gift-envelope-turn { from { transform: rotateY(0); } to { transform: rotateY(180deg); } }
@@ -201,7 +198,7 @@ body:has(.gift-entry) { overflow: hidden; }
 }
 @keyframes gift-letter-rise {
   from { transform: translate3d(0, 0, 10px); }
-  to { transform: translate3d(0, -102%, 10px); }
+  to { transform: translate3d(0, -57%, 10px); }
 }
 @keyframes gift-letter-fold {
   from { opacity: 1; transform: perspective(1000px) translate3d(-50%, -50%, 0); }
@@ -351,11 +348,13 @@ body:has(.gift-entry) { overflow: hidden; }
   perspective-origin: center top;
 }
 .advent-door:is(:hover, :focus-visible, [data-opening='true']) { z-index: 1; }
-.advent-calendar > li:first-child .advent-door:is(.door-opened, [data-opening='true']) { z-index: 4; }
-.door-interior, .door-face {
+.advent-calendar > li:is(:first-child, :last-child) .advent-door:is(.door-opened, [data-opening='true']) { z-index: 4; }
+.door-interior, .door-flap, .door-face, .door-back {
   position: absolute;
   inset: 0;
   border-radius: 2px;
+}
+.door-interior, .door-face {
   mask-image: radial-gradient(circle at 50% 100%, transparent 7px, #000 7.8px);
 }
 .door-interior {
@@ -368,22 +367,33 @@ body:has(.gift-entry) { overflow: hidden; }
   background: linear-gradient(158deg, #242b19, #454c2b 75%);
   box-shadow: inset 0 5px 13px #100e0bc5;
 }
+.door-flap {
+  transform-origin: center top;
+  transform-style: preserve-3d;
+  transition: transform 220ms ease;
+}
+.door-face, .door-back { backface-visibility: hidden; }
 .door-face {
   display: grid;
   place-items: center;
   color: #822333;
   background: repeating-linear-gradient(113deg, #a8794c09 0 1px, transparent 1px 4px), linear-gradient(143deg, #fff1d8, #f1dfbd);
   border: 1px dashed #ab635f;
-  transform-origin: center top;
-  transition: transform 220ms ease, background-color 220ms ease;
+  transform: rotateX(0deg);
+}
+.door-back {
+  background: linear-gradient(#dbc59d, #f7e8cb);
+  mask-image: radial-gradient(circle at 50% 0, transparent 7px, #000 7.8px);
+  transform: rotateX(180deg);
 }
 .door-face::after { content: ''; position: absolute; width: 16px; height: 16px; bottom: -9px; left: calc(50% - 8px); border: 1px solid #b77d6f; border-radius: 50%; pointer-events: none; }
 .door-ready .door-face { border-color: #8e3540; background: linear-gradient(143deg, #fff4dc, #efdab1); }
-.advent-door:not(.door-opened, [data-opening='true']):is(:hover, :focus-visible) .door-face { transform: rotateX(42deg); box-shadow: 0 6px 14px #24140e80; }
-.door-opened .door-face { transform: rotateX(103deg); background: linear-gradient(#dbc59d, #f7e8cb); }
-.door-opened:not([data-opening='true']):is(:hover, :focus-visible) .door-face { transform: rotateX(110deg); }
-.door-opened .door-value, .advent-door[data-opening='true'] .door-star { visibility: hidden; }
-.advent-door[data-opening='true'] .door-face {
+.advent-door:not(.door-opened, [data-opening='true']):is(:hover, :focus-visible) .door-flap { transform: rotateX(42deg); }
+.advent-door:not(.door-opened, [data-opening='true']):is(:hover, :focus-visible) .door-face { box-shadow: 0 6px 14px #24140e80; }
+.door-opened .door-flap { transform: rotateX(103deg); }
+.door-opened:not([data-opening='true']):is(:hover, :focus-visible) .door-flap { transform: rotateX(110deg); }
+.advent-door[data-opening='true'] .door-star { visibility: hidden; }
+.advent-door[data-opening='true'] .door-flap {
   transform: rotateX(139deg);
   transition: transform var(--door-open-time, 440ms) cubic-bezier(.22, .66, .24, 1);
 }
@@ -430,7 +440,16 @@ body:has(.gift-entry) { overflow: hidden; }
 .letter-reward h2 { margin-top: 14px; font: italic 500 clamp(36px, 5.1vw, 60px)/1.08 var(--serif); letter-spacing: -.035em; }
 .letter-reward #letter-reward-description { margin-top: 13px; font: 500 clamp(18px, 2.7vw, 29px)/1.2 var(--serif); }
 .letter-reward-tile { display: grid; place-items: center; width: clamp(62px, 7vw, 91px); aspect-ratio: 1; margin-top: clamp(16px, 2.6vw, 27px); color: #ffedc5; border: 1px solid #9e373b; border-radius: 11px; background: linear-gradient(145deg, #9b3039, #761825); box-shadow: 0 4px 7px #73362150; font: 500 clamp(42px, 5.7vw, 66px)/1 var(--serif); }
-.game-card .letter-reward-back { width: min(100%, 315px); min-height: clamp(48px, 5.5vw, 70px); margin-top: clamp(16px, 2.7vw, 28px); background: #3e4e14; border-color: #3e4e14; border-radius: 13px; color: #fff0c7; font: bold clamp(23px, 3.1vw, 36px)/1 var(--serif); }
+.game-card .letter-reward-back {
+  min-height: clamp(42px, 4vw, 52px);
+  margin-top: clamp(16px, 2.7vw, 28px);
+  padding-inline: clamp(16px, 2vw, 28px);
+  background: #3e4e14;
+  border-color: #3e4e14;
+  border-radius: 9px;
+  color: #fff0c7;
+  font: bold clamp(19px, 2vw, 26px)/1 var(--serif);
+}
 .game-card .letter-reward-back svg { width: .85em; height: .85em; transform: rotate(180deg); }
 .curling-reveal {
   width: min(52vw, 780px);
@@ -540,11 +559,10 @@ body:has(.gift-entry) { overflow: hidden; }
 .kims-form .feedback:empty { min-height: 18px; }
 .kims-form label { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .kims-scene { position: relative; isolation: isolate; overflow: hidden; width: min(100%, 625px); aspect-ratio: 1; }
-.kims-tree { object-fit: contain; mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent), linear-gradient(to bottom, transparent, #000 2%, #000 98%, transparent); mask-composite: intersect; }
-.kims-tree-revealed {
-  mask-image: linear-gradient(to right, #000 24%, transparent 28%), linear-gradient(to bottom, transparent 63%, #000 66%);
-  mask-composite: intersect;
-}
+.kims-tree { object-fit: contain; }
+/* Keep the same artwork across rounds and swap only the relocated bauble and twig. */
+.kims-tree-trimmed { clip-path: polygon(0 0, 100% 0, 100% 100%, 20% 100%, 20% 75%, 18.2% 73%, 15.6% 69.5%, 13.5% 65.4%, 0 65.4%); }
+.kims-tree-revealed { clip-path: polygon(0 72.4%, 19% 72.4%, 20.5% 74.8%, 26.3% 76.5%, 26.3% 100%, 0 100%); }
 .kims-ukulele { position: absolute; z-index: 1; left: 10%; bottom: 6%; width: 24%; height: 16%; }
 .kims-ukulele img { object-fit: contain; }
 .kims-carpet {
@@ -584,9 +602,9 @@ body:has(.gift-entry) { overflow: hidden; }
 .logic-letter:focus-visible { outline-offset: -3px; }
 .logic-letter[aria-pressed='true'] { color: #765548; background: #e7d0b5; border-color: #b48069; text-decoration: line-through 2px #903343; }
 .logic-letter[aria-pressed='true']:hover { background: #dbc0a5; }
-.letter-logic > .feedback:empty { display: none; }
+.letter-logic > .feedback:empty { min-height: 0; padding: 0; }
 .logic-actions { margin-top: clamp(17px, 3.6vw, 47px); padding-top: 0; border-top: 0; }
-.logic-actions :is(.subtle-button, .primary-button) { min-height: clamp(40px, 4.2vw, 55px); padding-inline: clamp(12px, 2vw, 26px); border-radius: 10px; font: 500 clamp(16px, 2vw, 25px)/1.1 var(--serif); }
+.logic-actions .subtle-button { min-height: clamp(40px, 4.2vw, 55px); padding-inline: clamp(12px, 2vw, 26px); border-radius: 10px; font: 500 clamp(16px, 2vw, 25px)/1.1 var(--serif); }
 .logic-actions .subtle-button { background: #e4aa9a9c; }
 .logic-actions .subtle-button:enabled:hover { background: #e4aa9a; }
 .rebus-equation {
@@ -681,7 +699,6 @@ body:has(.gift-entry) { overflow: hidden; }
 .country-history th { position: sticky; top: 0; background: #ebd9af; font-size: 12px; }
 .country-history tbody tr + tr { border-top: 1px solid #ccb88760; }
 .country-history td:nth-child(2), .country-history td:nth-child(3) { white-space: nowrap; }
-.country-solved { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; font-weight: bold; }
 @media (max-width: 700px) { .country-layout { grid-template-columns: minmax(0, 1fr); } }
 
 .game-display { padding-block: clamp(48px, 7vh, 72px); }
@@ -708,7 +725,13 @@ body:has(.gift-entry) { overflow: hidden; }
 .game-card .subtle-button { color: #783139; }
 .game-card :is(.letter-logic, .picture-rebus, .country-guess, .word-guess, .kims-game, .physical-task) h2,
 .game-card .game-heading h2 { color: #871e2b; font: italic 500 clamp(35px, 5vw, 72px)/1.04 var(--serif); letter-spacing: -.045em; }
-.game-card .physical-task .primary-button { width: min(100%, 500px); min-height: clamp(53px, 6.25vw, 88px); gap: 15px; border-radius: 17px; font: 500 clamp(22px, 3vw, 42px)/1.1 var(--serif); }
+.game-card .physical-task .primary-button {
+  min-height: clamp(44px, 4vw, 56px);
+  padding-inline: clamp(18px, 2vw, 28px);
+  gap: 10px;
+  border-radius: 10px;
+  font: 500 clamp(19px, 2vw, 28px)/1.1 var(--serif);
+}
 .game-heading { display: flex; align-items: center; gap: clamp(8px, 1.45vw, 18px); }
 .game-instructions { position: relative; }
 .game-instructions summary { display: grid; width: 23px; height: 23px; place-items: center; cursor: pointer; list-style: none; border: 1px solid currentColor; border-radius: 50%; font: 500 16px/1 var(--serif); }
@@ -832,8 +855,8 @@ body:has(.gift-entry) { overflow: hidden; }
   .music-record[data-playing='true'] { animation-play-state: paused; }
   .gift-panel, .gift-entry[data-phase] :is(.gift-tied, .gift-untied), .gift-entry[data-phase='opening'] .gift-art::after { transition: none; }
   .gift-entry[data-phase] :is(.gift-letter-stage, .gift-letter-turntable, .gift-envelope-face-back, .gift-envelope-flap, .gift-letter) { animation: none; }
-  .tile, .door-face { transition: none; }
+  .tile, .door-flap { transition: none; }
   .kims-carpet { transition: none; }
-  .advent-door:not(.door-opened):is(:hover, :focus-visible, [data-opening='true']) .door-face { transform: none; }
-  .door-opened:is(:hover, :focus-visible) .door-face { transform: rotateX(103deg); }
+  .advent-door:not(.door-opened):is(:hover, :focus-visible, [data-opening='true']) .door-flap { transform: none; }
+  .door-opened:is(:hover, :focus-visible) .door-flap { transform: rotateX(103deg); }
 }
